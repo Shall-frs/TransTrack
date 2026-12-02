@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransTrack — Uji Koneksi Tahap 1</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .kotak {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 440px;
+        }
+        h2 { margin-top: 0; color: #1e3a8a; }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 14px;
+        }
+        button:hover { background-color: #1d4ed8; }
+        pre {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="kotak">
+        <h2>TransTrack — Uji Koneksi Sistem</h2>
+        <p>Klik tombol di bawah untuk menguji jalur <strong>Frontend &rarr; Java Backend &rarr; PostgreSQL</strong>:</p>
+        <button onclick="ujiKoneksi()">Cek Koneksi Sekarang</button>
+        <pre id="tampilanHasil">Menunggu tombol diklik...</pre>
+    </div>
+
+    <script>
+        async function ujiKoneksi() {
+            const kotakHasil = document.getElementById('tampilanHasil');
+            kotakHasil.textContent = 'Sedang menghubungi server backend...';
+
+            try {
+                const respon = await fetch('http://localhost:8080/api/health');
+                const data = await respon.json();
+                kotakHasil.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                kotakHasil.textContent = 'GAGAL terhubung ke Backend!\nPastikan server Java sudah dijalankan.\nDetail: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

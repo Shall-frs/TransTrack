@@ -1,0 +1,13 @@
+# Folder hasil build Maven & file .jar besar
+backend/target/
+target/
+
+# Pengaturan lokal editor & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# File log sementara
+*.log
