@@ -37,17 +37,17 @@ RESTART IDENTITY CASCADE;
 
 -- 1. Tabel akun (27 baris: 3 ADMIN, 16 SUPIR, 8 PENGGUNA)
 INSERT INTO akun (id_akun, nama, email, no_hp, password_hash, role, status_online, created_at) VALUES
-(1, 'Ir. Ridwan Kamil Fauzi, M.T.', 'ridwan.kamil@dishub.bandung.go.id', '08110000001', '$2y$10$wK1bJ98H8cW5uP1n6Q1Vqex0oV09yZ0q3aG6m1.fK7v', 'ADMIN', FALSE, '2024-01-10 08:30:00'),
+(1, 'Ir. Ridwan Kamil Fauzi, M.T.', 'ridwan.kamil@dishub.bandung.go.id', '08110000001', '$2a$10$XZ5WDnoUtHJx/d3l6zEJC.VyoHm2NAx8VRio1bZ5d2CKRo.hmokq.', 'ADMIN', FALSE, '2024-01-10 08:30:00'),
 (2, 'Siti Rahmawati, S.Kom.', 'siti.rahmawati@tmb.bandung.go.id', '08110000002', '$2y$10$eE9uK71A2mN4oP8v5T2XreZ1wB18xY1p2bF5l2.gJ6u', 'ADMIN', FALSE, '2024-01-10 09:15:00'),
 (3, 'Hendra Wijaya, S.T.', 'hendra.wijaya@transtrack.id', '08110000003', '$2y$10$qT3vM54C6xZ7yR2b9N4PleL3yD34wW3r4hH7n4.iL8w', 'ADMIN', FALSE, '2024-01-12 11:00:00'),
-(4, 'Asep Sunandar', 'asep.sunandar@driver.transtrack.id', '081220418812', '$2y$10$fR4kL82B3nO5pQ9w6U3YsfA2xC29yZ2q3cG6m3.hK7v', 'SUPIR', TRUE, '2024-01-15 06:00:00'),
+(4, 'Asep Sunandar', 'asep.sunandar@driver.transtrack.id', '081220418812', '$2a$10$XZ5WDnoUtHJx/d3l6zEJC.VyoHm2NAx8VRio1bZ5d2CKRo.hmokq.', 'SUPIR', TRUE, '2024-01-15 06:00:00'),
 (5, 'Dedi Kurniawan', 'dedi.kurniawan@driver.transtrack.id', '081322904410', '$2y$10$gS5lM93C4oP6qR0x7V4ZtgB3yD30za3r4dH7n4.iL8w', 'SUPIR', TRUE, '2024-01-15 06:15:00'),
 (6, 'Cecep Supriatna', 'cecep.supriatna@driver.transtrack.id', '085794123309', '$2y$10$hT6mN04D5pQ7rS1y8W5AuhC4zE41ab4s5eI8o5.jM9x', 'SUPIR', TRUE, '2024-01-15 06:30:00'),
 (7, 'Budi Santoso', 'budi.santoso@driver.transtrack.id', '082118847721', '$2y$10$iU7nO15E6qR8sT2z9X6BviD5aF52bc5t6fJ9p6.kN0y', 'SUPIR', FALSE, '2024-01-16 05:45:00'),
 (8, 'Hendra Wijaya', 'hendra.wijaya@driver.transtrack.id', '081224789011', '$2y$10$jV8oP26F7rS9tU3a0Y7CwjE6bG63cd6u7gK0q7.lO1z', 'SUPIR', TRUE, '2024-01-18 07:00:00'),
 (9, 'Tatang Sutarman', 'tatang.sutarman@driver.transtrack.id', '085624115508', '$2y$10$kW9pQ37G8sT0uV4b1Z8DxkF7cH74de7v8hL1r8.mP2a', 'SUPIR', TRUE, '2024-01-18 07:20:00'),
 (10, 'Agus Salim', 'agus.salim@driver.transtrack.id', '081395021184', '$2y$10$lX0qR48H9tU1vW5c2a9EylG8dI85ef8w9iM2s9.nQ3b', 'SUPIR', TRUE, '2024-01-20 06:50:00'),
-(11, 'Dian Pratama', 'dian.pratama@gmail.com', '081223456781', '$2y$10$mY1rS59I0uV2wX6d3b0FzmH9eJ96fg9x0jN3t0.oR4c', 'PENGGUNA', FALSE, '2024-02-01 13:10:00'),
+(11, 'Dian Pratama', 'dian.pratama@gmail.com', '081223456781', '$2a$10$XZ5WDnoUtHJx/d3l6zEJC.VyoHm2NAx8VRio1bZ5d2CKRo.hmokq.', 'PENGGUNA', FALSE, '2024-02-01 13:10:00'),
 (12, 'Budi Santoso', 'budi.santoso88@yahoo.com', '081324567892', '$2y$10$nZ2sT60J1vW3xY7e4c1GanI0fK07gh0y1kO4u1.pS5d', 'PENGGUNA', FALSE, '2024-02-02 08:45:00'),
 (13, 'Anisa Fitriani', 'anisa.fitriani@itb.ac.id', '081734567893', '$2y$10$oa3tU71K2wX4yZ8f5d2HboJ1gL18hi1z2lP5v2.qT6e', 'PENGGUNA', FALSE, '2024-02-03 16:20:00'),
 (14, 'Farhan Alamsyah', 'farhan.alamsyah@gmail.com', '085645678904', '$2y$10$pb4uV82L3xY5za9g6e3IcpK2hM29ij2a3mQ6w3.rU7f', 'PENGGUNA', FALSE, '2024-02-05 19:00:00'),
