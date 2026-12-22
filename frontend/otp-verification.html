@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi OTP — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .bg-transtrack-auth {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 34%, #DBF1FF 70%, #83D1FF 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-transtrack-auth w-full max-w-md min-h-screen flex flex-col justify-center px-7 py-10 shadow-sm">
+        
+        <!-- Header Judul -->
+        <div class="mb-7">
+            <h1 class="text-[24px] font-extrabold text-[#00529B] leading-tight tracking-tight">
+                Kode OTP Telah Dikirim!
+            </h1>
+            <p class="mt-2 text-[13.5px] font-medium text-[#1668B2] leading-relaxed">
+                Kami telah mengirimkan kode OTP ke email atau nomor HP yang terdaftar.
+            </p>
+        </div>
+
+        <!-- Notifikasi Status -->
+        <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+
+        <!-- Form Input 6 Digit OTP -->
+        <form id="formOtp" onsubmit="verifikasiOtp(event)">
+            
+            <!-- 6 Kotak Input Digit -->
+            <div id="otpInputs" class="flex items-center justify-between gap-2 sm:gap-2.5 my-2">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 1"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 2"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 3"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 4"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 5"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+                <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 6"
+                       class="otp-box w-11 h-12 sm:w-12 sm:h-12 text-center text-lg font-extrabold text-slate-800 bg-white/95 border border-slate-700 rounded-xl focus:outline-none focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/20 transition">
+            </div>
+
+            <!-- Teks Hitung Mundur 1 Menit & Tombol Kirim Ulang -->
+            <div class="mt-5 mb-6 text-center text-[12.5px] font-medium text-slate-600">
+                <span>Tidak menerima kode OTP?</span>
+                <button type="button" id="btnKirimUlang" onclick="kirimUlangOtp()" disabled
+                        class="font-bold text-slate-400 cursor-not-allowed ml-1 transition">
+                    Kirim Ulang (<span id="timerCountdown" class="tabular-nums">01:00</span>)
+                </button>
+            </div>
+
+            <!-- Tombol Konfirmasi -->
+            <button type="submit" id="btnKonfirmasi"
+                    class="w-full bg-[#0056A3] hover:bg-[#004482] active:scale-[0.99] text-white font-bold text-[15px] py-3.5 rounded-xl shadow-md shadow-[#0056A3]/20 transition">
+                Konfirmasi
+            </button>
+        </form>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const boxes = document.querySelectorAll(".otp-box");
+        const btnKirimUlang = document.getElementById("btnKirimUlang");
+        let sisaDetik = 60;
+        let intervalTimer = null;
+
+        // Fokus otomatis ke kotak pertama saat halaman dibuka
+        window.addEventListener("DOMContentLoaded", () => {
+            boxes[0].focus();
+            mulaiHitungMundur(60);
+        });
+
+        // Pengaturan interaksi 6 kotak OTP (ketik maju, hapus mundur, dan tempel/paste)
+        boxes.forEach((box, index) => {
+            box.addEventListener("input", (e) => {
+                const angka = e.target.value.replace(/\D/g, "");
+                e.target.value = angka.slice(-1);
+
+                if (e.target.value && index < boxes.length - 1) {
+                    boxes[index + 1].focus();
+                }
+            });
+
+            box.addEventListener("keydown", (e) => {
+                if (e.key === "Backspace" && !box.value && index > 0) {
+                    boxes[index - 1].value = "";
+                    boxes[index - 1].focus();
+                }
+            });
+
+            box.addEventListener("paste", (e) => {
+                e.preventDefault();
+                const tempel = (e.clipboardData || window.clipboardData)
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, boxes.length);
+
+                tempel.split("").forEach((digit, idx) => {
+                    if (boxes[idx]) boxes[idx].value = digit;
+                });
+
+                const fokusBerikutnya = Math.min(tempel.length, boxes.length - 1);
+                boxes[fokusBerikutnya].focus();
+            });
+        });
+
+        function formatWaktu(detik) {
+            const menit = String(Math.floor(detik / 60)).padStart(2, "0");
+            const sisa = String(detik % 60).padStart(2, "0");
+            return `${menit}:${sisa}`;
+        }
+
+        function mulaiHitungMundur(durasiDetik) {
+            clearInterval(intervalTimer);
+            sisaDetik = durasiDetik;
+
+            // Kunci tombol Kirim Ulang selama waktu berjalan
+            btnKirimUlang.disabled = true;
+            btnKirimUlang.className = "font-bold text-slate-400 cursor-not-allowed ml-1 transition";
+            btnKirimUlang.innerHTML = `Kirim Ulang (<span id="timerCountdown" class="tabular-nums">${formatWaktu(sisaDetik)}</span>)`;
+
+            intervalTimer = setInterval(() => {
+                sisaDetik--;
+                const timerEl = document.getElementById("timerCountdown");
+
+                if (sisaDetik > 0) {
+                    if (timerEl) timerEl.textContent = formatWaktu(sisaDetik);
+                } else {
+                    clearInterval(intervalTimer);
+                    // Aktifkan tombol Kirim Ulang setelah 1 menit selesai
+                    btnKirimUlang.disabled = false;
+                    btnKirimUlang.className = "font-bold text-[#0056A3] hover:underline cursor-pointer ml-1 transition";
+                    btnKirimUlang.textContent = "Kirim Ulang";
+                }
+            }, 1000);
+        }
+
+        function tampilkanAlert(pesan, isSukses = false) {
+            const box = document.getElementById("alertBox");
+            box.textContent = pesan;
+            box.className = isSukses
+                ? "mb-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+                : "mb-4 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
+        }
+
+        async function kirimUlangOtp() {
+            if (btnKirimUlang.disabled) return;
+
+            const target = sessionStorage.getItem("tt_reset_target") || "";
+            boxes.forEach(b => b.value = "");
+            boxes[0].focus();
+
+            try {
+                if (target) {
+                    await apiRequest("/api/auth/forgot-password", "POST", { identifier: target });
+                }
+            } catch (err) {
+                console.info("Mode UI kirim ulang OTP:", err.message);
+            }
+
+            tampilkanAlert("Kode OTP baru telah dikirim ulang! Silakan periksa inbox atau pesan Anda.", true);
+            mulaiHitungMundur(60);
+        }
+
+        function verifikasiOtp(e) {
+            e.preventDefault();
+            const kodeOtp = Array.from(boxes).map(b => b.value).join("");
+
+            if (kodeOtp.length < 6) {
+                tampilkanAlert("Silakan lengkapi seluruh 6 digit kode OTP terlebih dahulu.", false);
+                return;
+            }
+
+            sessionStorage.setItem("tt_verified_otp", kodeOtp);
+            // Arahkan ke halaman pembuatan kata sandi baru (reset-password.html)
+            window.location.href = "reset-password.html";
+        }
+    </script>
+</body>
+</html>

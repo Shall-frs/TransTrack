@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Rute — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-white w-full max-w-md min-h-screen flex flex-col relative shadow-sm overflow-x-hidden pb-10">
+
+        <!-- 1. TOP APP BAR -->
+        <header class="bg-white px-4 py-3.5 flex items-center gap-3 border-b border-slate-100 sticky top-0 z-30">
+            <button type="button" onclick="kembali()"
+                    class="w-9 h-9 rounded-full bg-[#EFF6FF] hover:bg-sky-100 text-[#0056A3] flex items-center justify-center shrink-0 transition"
+                    aria-label="Kembali">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+
+            <div class="w-8 h-8 rounded-xl bg-slate-100 text-[#063356] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/>
+                </svg>
+            </div>
+
+            <h1 id="headerJudulRute" class="text-[14px] font-extrabold text-[#063356] truncate">
+                UNPAD Dipatiukur – UNPAD Jatinangor
+            </h1>
+        </header>
+
+        <!-- 2. PETA JALUR KORIDOR -->
+        <section class="relative w-full h-[215px] bg-slate-200 z-0">
+            <div id="map" class="w-full h-full"></div>
+        </section>
+
+        <!-- 3. BANNER BIRU INFORMASI RUTE & OPERASIONAL -->
+        <section class="bg-[#0056A3] text-white rounded-t-[24px] -mt-4 relative z-10 px-5 pt-5 pb-12">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="kodeRuteBanner" class="text-[18px] font-extrabold leading-snug">
+                        Route - K5
+                    </h2>
+                    <p id="jamOperasionalBanner" class="mt-1 text-[12px] font-medium text-sky-100 flex items-center gap-1.5">
+                        <span>↘</span>
+                        <span>Operasional: 04.30 - 20.06</span>
+                    </p>
+                </div>
+
+                <!-- Tombol Fokus Peta Rute -->
+                <button type="button" onclick="fokusPetaRute()" title="Pusatkan Peta ke Jalur Rute"
+                        class="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 text-[#063356] shadow-md flex items-center justify-center shrink-0 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="7"></circle>
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+                        <line x1="12" y1="2" x2="12" y2="5"></line>
+                        <line x1="12" y1="19" x2="12" y2="22"></line>
+                        <line x1="2" y1="12" x2="5" y2="12"></line>
+                        <line x1="19" y1="12" x2="22" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. KARTU PUTIH TITIK BERANGKAT & TUJUAN (DENGAN TOMBOL TUKAR ARAH ↑↓) -->
+        <section class="mx-5 -mt-8 relative z-20 bg-white rounded-2xl shadow-md border border-slate-200/80 px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex-1 space-y-2.5">
+                <!-- Titik Berangkat -->
+                <div class="flex items-center gap-3 pb-2.5 border-b border-slate-200">
+                    <span class="text-[#063356] shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="7"></circle>
+                            <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="text-[10.5px] font-medium text-slate-400">Titik berangkat</div>
+                        <div id="teksTitikBerangkat" class="text-[13.5px] font-extrabold text-[#0056A3]">
+                            UNPAD Jatinangor
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tujuan -->
+                <div class="flex items-center gap-3">
+                    <span class="text-[#063356] shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"></path>
+                            <circle cx="12" cy="11" r="2.2"></circle>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="text-[10.5px] font-medium text-slate-400">Tujuan</div>
+                        <div id="teksTujuan" class="text-[13.5px] font-extrabold text-[#0056A3]">
+                            UNPAD Dipatiukur
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Tukar Arah Rute ↑↓ -->
+            <button type="button" onclick="tukarArahRute()" title="Tukar Arah Perjalanan"
+                    class="w-9 h-9 rounded-xl hover:bg-slate-100 text-[#063356] flex items-center justify-center shrink-0 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M7 4v16"></path>
+                    <polyline points="3 8 7 4 11 8"></polyline>
+                    <path d="M17 20V4"></path>
+                    <polyline points="13 16 17 20 21 16"></polyline>
+                </svg>
+            </button>
+        </section>
+
+        <!-- 5. TIMELINE DAFTAR HALTE PEMBERHENTIAN -->
+        <main class="px-6 pt-6 flex-1">
+            <div id="timelineDaftarHalte" class="relative"></div>
+        </main>
+
+    </div>
+
+    <script>
+        const map = L.map("map", { zoomControl: false }).setView([-6.9210, 107.6650], 12);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            attribution: "&copy; OpenStreetMap"
+        }).addTo(map);
+
+        const koordinatKoridor = [
+            [-6.9265, 107.7745],
+            [-6.9355, 107.7175],
+            [-6.9420, 107.6650],
+            [-6.9215, 107.6320],
+            [-6.8908, 107.6175]
+        ];
+        const garisRute = L.polyline(koordinatKoridor, { color: "#EF4444", weight: 3.5, opacity: 0.85 }).addTo(map);
+        L.polyline([[-6.892, 107.582], [-6.905, 107.605], [-6.918, 107.618]], { color: "#7C3AED", weight: 3.5 }).addTo(map);
+        L.polyline([[-6.915, 107.588], [-6.922, 107.612], [-6.916, 107.642]], { color: "#2563EB", weight: 3.5 }).addTo(map);
+
+        const databaseDetailRute = {
+            "k5-unpad": {
+                judul: "UNPAD Dipatiukur – UNPAD Jatinangor",
+                kodeBanner: "Route - K5",
+                operasional: "Operasional: 04.30 - 20.06",
+                berangkat: "UNPAD Jatinangor",
+                tujuan: "UNPAD Dipatiukur",
+                daftarHalte: [
+                    "UNPAD Jatinangor",
+                    "Jatinangor Town Square",
+                    "IPDN B",
+                    "RS Umum Harapan Keluarga",
+                    "Halte Al-Masoem",
+                    "Cileunyi B",
+                    "Jl. H. Tatang Sumantri",
+                    "Simpang BY Pass Soekarno Hatta B",
+                    "PT. INTI B",
+                    "Hotel Horison B",
+                    "Bandung Creative Hub B",
+                    "SPBU Ahmad Yani",
+                    "Lapangan Supratman B",
+                    "Pusdai B"
+                ]
+            },
+            "dago-kalapa": {
+                judul: "Dago – Kebon Kalapa",
+                kodeBanner: "Route - XX",
+                operasional: "Operasional: 05.00 - 21.00",
+                berangkat: "Terminal Dago",
+                tujuan: "Terminal Kebon Kalapa",
+                daftarHalte: [
+                    "Terminal Dago",
+                    "Simpang Dago",
+                    "RS Borromeus",
+                    "Taman Radio / Juanda",
+                    "Bandung Indah Plaza (BIP)",
+                    "Balai Kota Bandung",
+                    "Alun-Alun Bandung",
+                    "Terminal Kebon Kalapa"
+                ]
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const routeId = params.get("id") && databaseDetailRute[params.get("id")]
+            ? params.get("id")
+            : "k5-unpad";
+
+        let dataAktif = JSON.parse(JSON.stringify(databaseDetailRute[routeId]));
+
+        function renderDetailRute() {
+            document.getElementById("headerJudulRute").textContent = dataAktif.judul;
+            document.getElementById("kodeRuteBanner").textContent = dataAktif.kodeBanner;
+            document.getElementById("jamOperasionalBanner").querySelector("span:last-child").textContent = dataAktif.operasional;
+            document.getElementById("teksTitikBerangkat").textContent = dataAktif.berangkat;
+            document.getElementById("teksTujuan").textContent = dataAktif.tujuan;
+
+            const container = document.getElementById("timelineDaftarHalte");
+            container.innerHTML = dataAktif.daftarHalte.map((halte, idx) => {
+                const isLast = idx === dataAktif.daftarHalte.length - 1;
+                return `
+                <div class="relative flex items-start gap-4 ${isLast ? '' : 'pb-5'}">
+                    <!-- Garis Vertikal Penghubung Antar Halte -->
+                    ${isLast ? '' : '<span class="absolute left-[9px] top-5 bottom-0 w-[1.5px] bg-slate-200"></span>'}
+
+                    <!-- Ikon Pin Halte -->
+                    <span class="relative z-10 text-[#063356] bg-white pt-0.5 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"></path>
+                            <circle cx="12" cy="11" r="2.2"></circle>
+                        </svg>
+                    </span>
+
+                    <!-- Nama Halte -->
+                    <div class="text-[13.5px] font-bold text-[#063356] leading-snug pt-0.5">
+                        ${halte}
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function tukarArahRute() {
+            const temp = dataAktif.berangkat;
+            dataAktif.berangkat = dataAktif.tujuan;
+            dataAktif.tujuan = temp;
+            dataAktif.daftarHalte.reverse();
+            renderDetailRute();
+        }
+
+        function fokusPetaRute() {
+            map.fitBounds(garisRute.getBounds(), { padding: [20, 20] });
+        }
+
+        function kembali() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = "rute.html";
+            }
+        }
+
+        renderDetailRute();
+    </script>
+</body>
+</html>

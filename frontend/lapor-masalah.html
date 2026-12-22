@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lapor Masalah — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-white w-full max-w-md min-h-screen flex flex-col relative shadow-sm overflow-x-hidden pb-10">
+
+        <!-- 1. TOP APP BAR -->
+        <header class="bg-white px-5 py-4 flex items-center justify-between border-b border-slate-100 sticky top-0 z-30">
+            <button type="button" onclick="kembali()"
+                    class="w-9 h-9 rounded-full bg-[#EFF6FF] hover:bg-sky-100 text-[#0056A3] flex items-center justify-center shrink-0 transition"
+                    aria-label="Kembali">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+
+            <h1 class="text-[17px] font-extrabold text-slate-900 tracking-tight">
+                Lapor Masalah
+            </h1>
+
+            <div class="w-9"></div>
+        </header>
+
+        <!-- 2. FORMULIR LAPORAN -->
+        <main class="px-5 pt-6 flex-1">
+            <!-- Notifikasi Status -->
+            <div id="alertBox" class="hidden mb-4 p-3.5 rounded-xl text-xs font-semibold"></div>
+
+            <form id="formLaporMasalah" onsubmit="kirimLaporan(event)" class="space-y-5">
+
+                <!-- Jenis Laporan (Pill Selector) -->
+                <div>
+                    <label class="block text-[13.5px] font-bold text-slate-800 mb-2.5">
+                        Jenis Laporan
+                    </label>
+                    <div id="pillKategoriGroup" class="flex flex-wrap gap-2">
+                        <button type="button" onclick="pilihKategori(this, 'Armada Telat')"
+                                class="kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#0056A3] text-white transition">
+                            Armada Telat
+                        </button>
+                        <button type="button" onclick="pilihKategori(this, 'Penuh Sesak')"
+                                class="kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition">
+                            Penuh Sesak
+                        </button>
+                        <button type="button" onclick="pilihKategori(this, 'Rute Salah')"
+                                class="kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition">
+                            Rute Salah
+                        </button>
+                        <button type="button" onclick="pilihKategori(this, 'Lainnya')"
+                                class="kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition">
+                            Lainnya
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pilihan Armada -->
+                <div>
+                    <label for="selectArmada" class="block text-[13.5px] font-bold text-slate-800 mb-2">
+                        Armada
+                    </label>
+                    <div class="relative">
+                        <select id="selectArmada"
+                                class="w-full appearance-none bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3.5 pr-10 text-[13.5px] font-bold text-slate-600 focus:outline-none focus:bg-white focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/15 transition">
+                            <option value="K5 – Unpad Jatinangor" data-id="2">K5 – Unpad Jatinangor</option>
+                            <option value="XX – Dago–Kalapa" data-id="1">XX – Dago–Kalapa</option>
+                            <option value="K2 – Cibiru–Kebon Kalapa" data-id="3">K2 – Cibiru–Kebon Kalapa</option>
+                            <option value="K4 – Ledeng–Leuwipanjang" data-id="4">K4 – Ledeng–Leuwipanjang</option>
+                        </select>
+                        <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs">▾</span>
+                    </div>
+                </div>
+
+                <!-- Deskripsi Kendala -->
+                <div>
+                    <label for="inputDeskripsi" class="block text-[13.5px] font-bold text-slate-800 mb-2">
+                        Deskripsi
+                    </label>
+                    <textarea id="inputDeskripsi" rows="4" required
+                              placeholder="Ceritakan kendala yang kamu alami..."
+                              class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl p-3.5 text-[13px] font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0056A3] focus:ring-2 focus:ring-[#0056A3]/15 transition resize-none"></textarea>
+                </div>
+
+                <!-- Tambah Foto (Opsional) -->
+                <div>
+                    <label class="block text-[13.5px] font-bold text-slate-800 mb-2">
+                        Tambah foto (Opsional)
+                    </label>
+                    <input type="file" id="inputFoto" accept="image/*" class="hidden" onchange="previewFoto(event)">
+
+                    <label for="inputFoto"
+                           class="w-full bg-[#F8FAFC] hover:bg-slate-100/80 border border-slate-200 rounded-xl px-4 py-3.5 flex items-center justify-between cursor-pointer transition">
+                        <span id="labelNamaFoto" class="text-[13.5px] font-bold text-slate-500">
+                            + Foto
+                        </span>
+                        <button type="button" id="btnHapusFoto" onclick="hapusFoto(event)"
+                                class="hidden text-xs font-bold text-red-600 hover:underline">
+                            Hapus
+                        </button>
+                    </label>
+
+                    <!-- Pratinjau Foto jika dipilih -->
+                    <div id="previewFotoBox" class="hidden mt-2.5">
+                        <img id="imgPreview" src="" alt="Pratinjau lampiran" class="w-full max-h-40 object-cover rounded-xl border border-slate-200">
+                    </div>
+                </div>
+
+                <!-- Tombol Kirim Laporan -->
+                <div class="pt-2">
+                    <button type="submit" id="btnSubmitLaporan"
+                            class="w-full bg-[#0056A3] hover:bg-[#004482] active:scale-[0.99] text-white font-bold text-[15px] py-3.5 rounded-xl shadow-md shadow-[#0056A3]/20 transition">
+                        Kirim Laporan
+                    </button>
+                </div>
+            </form>
+
+            <!-- Tautan Lihat Riwayat Laporan -->
+            <div class="mt-4 text-center">
+                <a href="riwayat-laporan.html"
+                   class="text-[12px] font-bold text-[#00529B] hover:underline">
+                    Lihat riwayat laporan
+                </a>
+            </div>
+        </main>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let kategoriTerpilih = "Armada Telat";
+
+        // Cek parameter URL jika pengguna datang dari halaman detail armada tertentu
+        const params = new URLSearchParams(window.location.search);
+        const armadaParam = params.get("armada");
+        if (armadaParam) {
+            const selectEl = document.getElementById("selectArmada");
+            for (let i = 0; i < selectEl.options.length; i++) {
+                if (selectEl.options[i].value.toLowerCase().includes(armadaParam.toLowerCase())) {
+                    selectEl.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        function pilihKategori(btnKlik, namaKategori) {
+            kategoriTerpilih = namaKategori;
+            document.querySelectorAll(".kategori-pill").forEach(btn => {
+                btn.className = "kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition";
+            });
+            btnKlik.className = "kategori-pill px-3.5 py-1.5 rounded-full text-[11.5px] font-bold bg-[#0056A3] text-white transition";
+        }
+
+        function previewFoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById("labelNamaFoto").textContent = file.name;
+            document.getElementById("labelNamaFoto").className = "text-[13px] font-bold text-[#00529B] truncate pr-3";
+            document.getElementById("btnHapusFoto").classList.remove("hidden");
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById("imgPreview").src = e.target.result;
+                document.getElementById("previewFotoBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function hapusFoto(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById("inputFoto").value = "";
+            document.getElementById("labelNamaFoto").textContent = "+ Foto";
+            document.getElementById("labelNamaFoto").className = "text-[13.5px] font-bold text-slate-500";
+            document.getElementById("btnHapusFoto").classList.add("hidden");
+            document.getElementById("previewFotoBox").classList.add("hidden");
+        }
+
+        function tampilkanAlert(pesan, isSukses = true) {
+            const box = document.getElementById("alertBox");
+            box.textContent = pesan;
+            box.className = isSukses
+                ? "mb-4 p-3.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+                : "mb-4 p-3.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
+        }
+
+        // Muat daftar armada dinamis dari backend jika server Java sedang aktif
+        async function muatArmadaBackend() {
+            try {
+                const list = await apiRequest("/api/monitoring/armada");
+                if (list && list.length > 0) {
+                    const selectEl = document.getElementById("selectArmada");
+                    selectEl.innerHTML = list.map(a =>
+                        `<option value="${a.kodeTrayek || a.kodeArmada} – ${a.namaTrayek || a.platNomor}" data-id="${a.idArmada}">
+                            ${a.kodeTrayek || a.kodeArmada} – ${a.namaTrayek || a.platNomor}
+                        </option>`
+                    ).join("");
+                }
+            } catch (e) {
+                console.info("Menggunakan daftar armada default:", e.message);
+            }
+        }
+
+        async function kirimLaporan(e) {
+            e.preventDefault();
+            const selectEl = document.getElementById("selectArmada");
+            const opsiAktif = selectEl.options[selectEl.selectedIndex];
+            const idArmadaDb = parseInt(opsiAktif.dataset.id || "1", 10);
+            const labelArmada = opsiAktif.value;
+            const deskripsi = document.getElementById("inputDeskripsi").value.trim();
+
+            if (!deskripsi) {
+                tampilkanAlert("Silakan tuliskan deskripsi kendala terlebih dahulu.", false);
+                return;
+            }
+
+            const btn = document.getElementById("btnSubmitLaporan");
+            btn.disabled = true;
+            btn.textContent = "Mengirim Laporan...";
+
+            let nomorTiket = "TT-" + Math.floor(100000 + Math.random() * 900000);
+
+            try {
+                const res = await apiRequest("/api/laporan", "POST", {
+                    idArmada: idArmadaDb,
+                    kategoriMasalah: kategoriTerpilih,
+                    deskripsi: deskripsi
+                });
+                if (res && res.nomorTiket) nomorTiket = res.nomorTiket;
+            } catch (err) {
+                console.info("Menyimpan laporan ke riwayat lokal:", err.message);
+            }
+
+            // Simpan ke riwayat lokal agar langsung muncul di halaman Riwayat Laporan
+            const ruteSingkat = labelArmada.includes("–") ? labelArmada.split("–")[1].trim() : labelArmada;
+            const riwayatLokal = JSON.parse(localStorage.getItem("tt_local_reports") || "[]");
+            riwayatLokal.unshift({
+                nomorTiket: nomorTiket,
+                judul: `${kategoriTerpilih} – ${ruteSingkat}`,
+                kategori: kategoriTerpilih,
+                armada: labelArmada,
+                deskripsi: deskripsi,
+                status: "Diproses",
+                catatanAdmin: "Laporan sedang ditinjau oleh tim operasional TransTrack."
+            });
+            localStorage.setItem("tt_local_reports", JSON.stringify(riwayatLokal));
+
+            btn.disabled = false;
+            btn.textContent = "Kirim Laporan";
+            document.getElementById("inputDeskripsi").value = "";
+
+            tampilkanAlert(`Laporan berhasil dikirim (${nomorTiket})! Mengalihkan ke Riwayat Laporan...`, true);
+            setTimeout(() => {
+                window.location.href = "riwayat-laporan.html";
+            }, 1100);
+        }
+
+        function kembali() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = "detail-armada.html";
+            }
+        }
+
+        muatArmadaBackend();
+    </script>
+</body>
+</html>

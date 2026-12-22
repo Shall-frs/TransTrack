@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilihan Rute — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Transisi buka-tutup halus untuk panel "Lihat Lengkap" */
+        .rute-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.28s ease;
+            margin-top: 0;
+        }
+        .rute-drawer-inner {
+            overflow: hidden;
+        }
+
+        /* Tampilan default ringkas vs terbuka */
+        .rute-card .info-ringkas { display: block; }
+        .rute-card .info-lengkap { display: none; }
+        .rute-card .status-perkiraan { display: block; }
+        .rute-card .status-live { display: none; }
+
+        /* State terbuka (saat diklik di mobile) */
+        .rute-card.is-open .rute-drawer {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-top: 1rem;
+        }
+        .rute-card.is-open .info-ringkas { display: none; }
+        .rute-card.is-open .info-lengkap { display: flex; }
+        .rute-card.is-open .status-perkiraan { display: none; }
+        .rute-card.is-open .status-live { display: flex; }
+
+        /* Hover otomatis khusus perangkat Web / Desktop dengan kursor */
+        @media (hover: hover) and (pointer: fine) {
+            .rute-card:hover .rute-drawer {
+                grid-template-rows: 1fr;
+                opacity: 1;
+                margin-top: 1rem;
+            }
+            .rute-card:hover .info-ringkas { display: none; }
+            .rute-card:hover .info-lengkap { display: flex; }
+            .rute-card:hover .status-perkiraan { display: none; }
+            .rute-card:hover .status-live { display: flex; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-white w-full max-w-md min-h-screen flex flex-col relative shadow-sm overflow-x-hidden pb-24">
+
+        <!-- 1. HEADER & KARTU TITIK BERANGKAT / TUJUAN -->
+        <header class="bg-white px-5 pt-5 pb-4 z-20 relative">
+            <h1 class="text-[22px] font-extrabold text-[#00529B] tracking-tight leading-none">
+                TransTrack
+            </h1>
+
+            <!-- Lokasi Aktif -->
+            <button type="button" onclick="fokusLokasiSaya()"
+                    class="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#063356] hover:text-[#0056A3] transition">
+                <svg class="w-3.5 h-3.5 text-[#063356] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+                </svg>
+                <span>Cibiru, Bandung</span>
+                <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+
+            <!-- Kartu Input Titik Berangkat & Tujuan -->
+            <div class="mt-4 bg-white border border-slate-300/90 rounded-2xl px-4 py-3 shadow-sm">
+                <!-- Baris 1: Titik Berangkat -->
+                <div class="flex items-center gap-3.5 pb-2.5 border-b border-slate-200">
+                    <span class="text-[#063356] shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="7"></circle>
+                            <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+                            <line x1="12" y1="2" x2="12" y2="5"></line>
+                            <line x1="12" y1="19" x2="12" y2="22"></line>
+                            <line x1="2" y1="12" x2="5" y2="12"></line>
+                            <line x1="19" y1="12" x2="22" y2="12"></line>
+                        </svg>
+                    </span>
+                    <div class="flex-1">
+                        <label for="inputBerangkat" class="block text-[11px] font-medium text-slate-400">
+                            Titik berangkat
+                        </label>
+                        <input type="text" id="inputBerangkat" value="Lokasi Anda"
+                               oninput="filterRute()"
+                               class="w-full text-[13.5px] font-bold text-[#00529B] bg-transparent focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Baris 2: Tujuan -->
+                <div class="flex items-center gap-3.5 pt-2.5">
+                    <span class="text-[#063356] shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"></path>
+                            <circle cx="12" cy="11" r="2.2"></circle>
+                        </svg>
+                    </span>
+                    <div class="flex-1">
+                        <label for="inputTujuan" class="block text-[11px] font-medium text-slate-400">
+                            Tujuan
+                        </label>
+                        <input type="text" id="inputTujuan" value="Kebon Kalapa"
+                               placeholder="Ketik tujuan (misal: Kebon Kalapa, Jatinangor)..."
+                               oninput="filterRute()"
+                               class="w-full text-[13.5px] font-bold text-[#00529B] bg-transparent focus:outline-none">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. AREA PETA DENGAN OVERLAY GAMBARAN PERJALANAN -->
+        <section id="mapContainer" class="relative w-full h-[230px] bg-slate-200 transition-all duration-300 z-0">
+            <div id="map" class="w-full h-full"></div>
+
+            <!-- Pill Gambaran Perjalanan (Kiri Atas Peta) -->
+            <button type="button" onclick="tampilkanGambaranPerjalanan()"
+                    class="absolute top-3 left-3 z-[400] bg-white hover:bg-slate-50 text-[#063356] px-3.5 py-2 rounded-xl shadow-md border border-slate-100 inline-flex items-center gap-2 text-[12px] font-bold transition">
+                <svg class="w-4 h-4 text-[#0056A3]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="6" cy="19" r="2.5"></circle>
+                    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+                    <circle cx="18" cy="5" r="2.5"></circle>
+                </svg>
+                <span>Gambaran Perjalanan</span>
+            </button>
+
+            <!-- Tombol Perbesar / Perkecil Peta (Kanan Bawah Peta) -->
+            <button type="button" onclick="toggleUkuranPeta()" title="Perbesar Peta"
+                    class="absolute bottom-3 right-3 z-[400] w-10 h-10 bg-white hover:bg-slate-50 text-slate-800 rounded-xl shadow-md border border-slate-100 flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+            </button>
+        </section>
+
+        <!-- 3. DAFTAR PILIHAN RUTE -->
+        <main class="flex-1 bg-white px-5 pt-5 pb-4">
+            <div class="flex items-start justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-[20px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                        Pilihan Rute
+                    </h2>
+                    <p id="subjudulRekomendasi" class="mt-1 text-[12px] font-medium text-slate-500 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polyline points="12 7 12 12 15 14"></polyline>
+                        </svg>
+                        <span>Rekomendasi • Paling cepat</span>
+                    </p>
+                </div>
+
+                <!-- Dropdown Urutan Rute -->
+                <div class="relative">
+                    <select id="selectUrutan" onchange="urutkanDanRenderRute()"
+                            class="appearance-none bg-[#F1F5F9] hover:bg-slate-200/80 text-[#063356] text-[12.5px] font-bold pl-4 pr-8 py-2 rounded-full focus:outline-none cursor-pointer transition">
+                        <option value="tercepat">Tercepat</option>
+                        <option value="termurah">Termurah</option>
+                        <option value="terdekat">Terdekat</option>
+                    </select>
+                    <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#063356] text-xs">▾</span>
+                </div>
+            </div>
+
+            <!-- Kartu-Kartu Pilihan Rute -->
+            <div id="listPilihanRute" class="space-y-3.5"></div>
+        </main>
+
+        <!-- 4. BOTTOM NAVIGATION BAR -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-30">
+            <a href="dashboard-user.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Beranda</span>
+            </a>
+
+            <a href="rute.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] transition">
+                <div class="bg-[#E0F2FE] px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="6" cy="19" r="2.5"></circle>
+                        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+                        <circle cx="18" cy="5" r="2.5"></circle>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-bold">Rute</span>
+            </a>
+
+            <a href="tersimpan.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Tersimpan</span>
+            </a>
+
+            <a href="profil.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Profil</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const map = L.map("map", { zoomControl: false }).setView([-6.9175, 107.6350], 12);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            attribution: "&copy; OpenStreetMap"
+        }).addTo(map);
+
+        const jalurUtama = L.polyline(
+            [[-6.914, 107.575], [-6.935, 107.585], [-6.946, 107.615], [-6.942, 107.665], [-6.932, 107.717]],
+            { color: "#EF4444", weight: 3.5, opacity: 0.85 }
+        ).addTo(map);
+
+        L.polyline(
+            [[-6.892, 107.582], [-6.905, 107.605], [-6.918, 107.618], [-6.912, 107.658]],
+            { color: "#7C3AED", weight: 3.5, opacity: 0.85 }
+        ).addTo(map);
+
+        L.polyline(
+            [[-6.915, 107.588], [-6.922, 107.612], [-6.916, 107.642], [-6.906, 107.662]],
+            { color: "#2563EB", weight: 3.5, opacity: 0.85 }
+        ).addTo(map);
+
+        const daftarRuteData = [
+            {
+                uid: "rute-1",
+                routeId: "dago-kalapa",
+                kode: "XX",
+                nama: "Dago – Kalapa",
+                tujuan: "Ke Kebon Kalapa",
+                menit: 3,
+                jarakMeter: 120,
+                tarif: 5000,
+                infoJalan: "120 m • 2 Menit jalan",
+                infoRingkas: "250 m dari Anda • Rp 5.000",
+                kataKunci: ["dago", "kalapa", "kebon kalapa", "merdeka", "alun"]
+            },
+            {
+                uid: "rute-2",
+                routeId: "dago-kalapa",
+                kode: "XX",
+                nama: "Dago – Kalapa",
+                tujuan: "Ke Kebon Kalapa",
+                menit: 3,
+                jarakMeter: 250,
+                tarif: 5000,
+                infoJalan: "250 m • 4 Menit jalan",
+                infoRingkas: "250 m dari Anda • Rp 5.000",
+                kataKunci: ["dago", "kalapa", "kebon kalapa"]
+            },
+            {
+                uid: "rute-3",
+                routeId: "k5-unpad",
+                kode: "K5",
+                nama: "UNPAD Dipatiukur – UNPAD Jatinangor",
+                tujuan: "Ke UNPAD Jatinangor",
+                menit: 8,
+                jarakMeter: 180,
+                tarif: 5000,
+                infoJalan: "180 m • 3 Menit jalan",
+                infoRingkas: "180 m dari Anda • Rp 5.000",
+                kataKunci: ["unpad", "dipatiukur", "jatinangor", "cileunyi", "pusdai", "k5"]
+            }
+        ];
+
+        let petaDiperbesar = false;
+        let kartuTerbukaMobile = null;
+
+        function toggleUkuranPeta() {
+            petaDiperbesar = !petaDiperbesar;
+            const box = document.getElementById("mapContainer");
+            box.style.height = petaDiperbesar ? "410px" : "230px";
+            setTimeout(() => map.invalidateSize(), 310);
+        }
+
+        function tampilkanGambaranPerjalanan() {
+            map.fitBounds(jalurUtama.getBounds(), { padding: [24, 24] });
+        }
+
+        function fokusLokasiSaya() {
+            map.setView([-6.9355, 107.7175], 14);
+        }
+
+        function filterRute() {
+            urutkanDanRenderRute();
+        }
+
+        function klikKartuRute(cardEl, uid, routeId) {
+            const punyaKursorHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+            // Di web (perangkat berkursor), hover sudah memunculkan "Lihat Lengkap",
+            // sehingga klik langsung membuka halaman detail rute.
+            if (punyaKursorHover) {
+                window.location.href = `detail-rute.html?id=${routeId}`;
+                return;
+            }
+
+            // Di mobile (layar sentuh), klik pertama memunculkan tombol "Lihat Lengkap"
+            if (kartuTerbukaMobile === uid) {
+                cardEl.classList.remove("is-open");
+                kartuTerbukaMobile = null;
+            } else {
+                document.querySelectorAll(".rute-card.is-open").forEach(el => el.classList.remove("is-open"));
+                cardEl.classList.add("is-open");
+                kartuTerbukaMobile = uid;
+            }
+        }
+
+        function urutkanDanRenderRute() {
+            const tujuanKw = document.getElementById("inputTujuan").value.toLowerCase().trim();
+            const urutan = document.getElementById("selectUrutan").value;
+            const subjudul = document.getElementById("subjudulRekomendasi").querySelector("span");
+
+            if (urutan === "termurah") {
+                subjudul.textContent = "Rekomendasi • Tarif paling hemat";
+            } else if (urutan === "terdekat") {
+                subjudul.textContent = "Rekomendasi • Halte terdekat dari Anda";
+            } else {
+                subjudul.textContent = "Rekomendasi • Paling cepat";
+            }
+
+            let hasil = daftarRuteData.filter(r =>
+                !tujuanKw ||
+                r.nama.toLowerCase().includes(tujuanKw) ||
+                r.tujuan.toLowerCase().includes(tujuanKw) ||
+                r.kataKunci.some(k => k.includes(tujuanKw))
+            );
+
+            if (hasil.length === 0) hasil = [...daftarRuteData];
+
+            hasil.sort((a, b) => {
+                if (urutan === "termurah") return a.tarif - b.tarif;
+                if (urutan === "terdekat") return a.jarakMeter - b.jarakMeter;
+                return a.menit - b.menit;
+            });
+
+            renderKartuRute(hasil);
+        }
+
+        function renderKartuRute(list) {
+            const container = document.getElementById("listPilihanRute");
+            container.innerHTML = list.map((item) => {
+                const isOpenClass = kartuTerbukaMobile === item.uid ? "is-open" : "";
+                return `
+                <article onclick="klikKartuRute(this, '${item.uid}', '${item.routeId}')"
+                         class="rute-card ${isOpenClass} bg-[#0056A3] hover:bg-[#004C91] text-white rounded-2xl p-4 shadow-md shadow-[#0056A3]/15 cursor-pointer transition-colors">
+                    
+                    <!-- Baris Utama Kartu -->
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-xl bg-white text-[#00529B] font-extrabold text-[17px] flex items-center justify-center shrink-0 shadow-sm">
+                                ${item.kode}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-[16px] font-extrabold leading-snug truncate">${item.nama}</h3>
+                                
+                                <!-- Subtitle saat ringkas -->
+                                <p class="info-ringkas text-[12px] font-medium text-sky-100 mt-0.5 truncate">
+                                    ${item.infoRingkas}
+                                </p>
+
+                                <!-- Subtitle saat hover / diklik -->
+                                <p class="info-lengkap text-[12px] font-medium text-sky-100 items-center gap-1 mt-0.5 truncate">
+                                    <span>↘</span>
+                                    <span>${item.tujuan}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-right shrink-0">
+                            <div class="text-[16px] font-extrabold leading-snug">${item.menit} Menit</div>
+                            
+                            <!-- Status saat ringkas -->
+                            <div class="status-perkiraan text-[11px] font-medium text-sky-100 mt-0.5">
+                                Perkiraan
+                            </div>
+
+                            <!-- Status saat hover / diklik -->
+                            <div class="status-live text-[11px] font-medium text-sky-100 items-center justify-end gap-1 mt-0.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#2DC653]"></span>
+                                <span>Terlacak langsung</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Area Tambahan yang Muncul Saat Hover (Web) atau Klik (Mobile) -->
+                    <div class="rute-drawer">
+                        <div class="rute-drawer-inner pt-1 flex items-end justify-between gap-2">
+                            <div class="text-[11.5px] text-sky-100 space-y-0.5">
+                                <div class="font-semibold text-white">👣 ${item.infoJalan}</div>
+                                <div>Tarif mulai dari Rp ${item.tarif.toLocaleString("id-ID")}</div>
+                            </div>
+                            <a href="detail-rute.html?id=${item.routeId}"
+                               onclick="event.stopPropagation()"
+                               class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[12px] font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition shrink-0">
+                                <span>Lihat Lengkap</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </article>`;
+            }).join("");
+        }
+
+        urutkanDanRenderRute();
+    </script>
+</body>
+</html>

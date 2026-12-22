@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Peran Masuk — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .bg-transtrack-auth {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 34%, #DBF1FF 70%, #83D1FF 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-transtrack-auth w-full max-w-md min-h-screen flex flex-col justify-center px-7 py-10 shadow-sm">
+        
+        <!-- Logo Ikon Bus + Pin Lokasi -->
+        <div class="flex flex-col items-center text-center mb-8">
+            <svg class="w-24 h-24 mb-3" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Pin Lokasi di Atas Bus -->
+                <path d="M50 6C42.8 6 37 11.8 37 19C37 28.5 50 40 50 40C50 40 63 28.5 63 19C63 11.8 57.2 6 50 6ZM50 23.5C47.51 23.5 45.5 21.49 45.5 19C45.5 16.51 47.51 14.5 50 14.5C52.49 14.5 54.5 16.51 54.5 19C54.5 21.49 52.49 23.5 50 23.5Z" fill="#00529B"/>
+                <!-- Spion Kiri & Kanan -->
+                <rect x="20" y="54" width="5" height="12" rx="2.5" fill="#00529B"/>
+                <rect x="75" y="54" width="5" height="12" rx="2.5" fill="#00529B"/>
+                <!-- Bodi Utama Bus -->
+                <rect x="27" y="44" width="46" height="44" rx="10" fill="#00529B"/>
+                <!-- Papan Rute Atas -->
+                <rect x="38" y="48" width="24" height="3" rx="1.5" fill="#FFFFFF"/>
+                <!-- Kaca Depan -->
+                <rect x="33" y="54" width="34" height="17" rx="4" fill="#FFFFFF"/>
+                <!-- Lampu Depan -->
+                <rect x="33" y="77" width="8" height="4" rx="2" fill="#FFFFFF"/>
+                <rect x="59" y="77" width="8" height="4" rx="2" fill="#FFFFFF"/>
+                <!-- Roda Bawah -->
+                <rect x="33" y="88" width="8" height="6" rx="3" fill="#00529B"/>
+                <rect x="59" y="88" width="8" height="6" rx="3" fill="#00529B"/>
+            </svg>
+
+            <h1 class="text-[22px] font-extrabold text-[#00529B] tracking-tight leading-snug">
+                Selamat Datang di TransTrack!
+            </h1>
+        </div>
+
+        <!-- Daftar Pilihan Peran -->
+        <div class="space-y-3.5">
+            
+            <!-- Opsi 1: Pengguna -->
+            <a href="login.html?role=pengguna"
+               class="bg-white/95 hover:bg-white active:scale-[0.99] border border-slate-200/80 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm transition">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#0056A3] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[14px] font-extrabold text-slate-900">Pengguna</h2>
+                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                            Cari rute dan pantau angkutan.
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-[#0056A3] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </a>
+
+            <!-- Opsi 2: Admin -->
+            <a href="login.html?role=admin"
+               class="bg-white/95 hover:bg-white active:scale-[0.99] border border-slate-200/80 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm transition">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#0056A3] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <polyline points="9 12 11 14 15 10"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[14px] font-extrabold text-slate-900">Admin</h2>
+                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                            Kelola data rute, halte, dan layanan.
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-[#0056A3] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </a>
+
+            <!-- Opsi 3: Supir -->
+            <a href="login.html?role=supir"
+               class="bg-white/95 hover:bg-white active:scale-[0.99] border border-slate-200/80 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm transition">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#0056A3] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+                            <path d="M4 11h16"></path>
+                            <circle cx="8.5" cy="14.5" r="1"></circle>
+                            <circle cx="15.5" cy="14.5" r="1"></circle>
+                            <path d="M7 18v2"></path>
+                            <path d="M17 18v2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[14px] font-extrabold text-slate-900">Supir</h2>
+                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                            Lihat informasi rute dan perjalanan.
+                        </p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-[#0056A3] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </a>
+
+        </div>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const token = getToken();
+        const user = getUser();
+        if (token && user) {
+            arahkanSesuaiRole(user.role);
+        }
+    </script>
+</body>
+</html>

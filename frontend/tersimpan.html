@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tersimpan — TransTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex justify-center select-none">
+
+    <!-- Bingkai Mobile-First -->
+    <div class="bg-white w-full max-w-md min-h-screen flex flex-col relative shadow-sm overflow-x-hidden pb-24">
+
+        <!-- 1. HEADER ATAS (Brand, Lokasi & Tautan Akun) -->
+        <header class="bg-white px-5 pt-5 pb-3">
+            <div class="flex items-center justify-between">
+                <h1 class="text-[22px] font-extrabold text-[#00529B] tracking-tight leading-none">
+                    TransTrack
+                </h1>
+                <a href="profil.html"
+                   class="text-[14px] font-extrabold text-slate-800 hover:text-[#0056A3] transition">
+                    Akun
+                </a>
+            </div>
+
+            <!-- Pemilih Lokasi Saat Ini -->
+            <button type="button" onclick="window.location.href='dashboard-user.html'"
+                    class="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#063356] hover:text-[#0056A3] transition">
+                <svg class="w-3.5 h-3.5 text-[#063356] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+                </svg>
+                <span>Cibiru, Bandung</span>
+                <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+        </header>
+
+        <!-- 2. KONTEN UTAMA: TERSIMPAN (TAB RUTE & HALTE) -->
+        <main class="px-5 pt-3 flex-1">
+            <h2 class="text-[18px] font-extrabold text-slate-900 tracking-tight mb-3">
+                Tersimpan
+            </h2>
+
+            <!-- Pill Filter Rute / Halte -->
+            <div class="flex items-center gap-2.5 mb-5">
+                <button type="button" id="tabBtnRute" onclick="gantiTabTersimpan('rute')"
+                        class="px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#0056A3] text-white transition">
+                    Rute
+                </button>
+                <button type="button" id="tabBtnHalte" onclick="gantiTabTersimpan('halte')"
+                        class="px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition">
+                    Halte
+                </button>
+            </div>
+
+            <!-- Daftar Kartu Tersimpan -->
+            <div id="listItemTersimpan" class="space-y-3.5">
+                <!-- Dirender otomatis oleh JavaScript -->
+            </div>
+        </main>
+
+        <!-- 3. BOTTOM NAVIGATION BAR -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around z-30">
+            
+            <!-- Menu 1: Beranda -->
+            <a href="dashboard-user.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Beranda</span>
+            </a>
+
+            <!-- Menu 2: Rute -->
+            <a href="rute.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <circle cx="6" cy="19" r="2.5"></circle>
+                        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+                        <circle cx="18" cy="5" r="2.5"></circle>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Rute</span>
+            </a>
+
+            <!-- Menu 3: Tersimpan (Aktif) -->
+            <a href="tersimpan.html"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] transition">
+                <div class="bg-[#E0F2FE] px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-bold">Tersimpan</span>
+            </a>
+
+            <!-- Menu 4: Profil -->
+            <a href="dashboard-user.html?tab=profil"
+               class="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-[#0056A3] hover:opacity-80 transition">
+                <div class="px-3.5 py-1 rounded-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-semibold">Profil</span>
+            </a>
+
+        </nav>
+
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let tabAktif = "rute";
+
+        // Data Rute Favorit (disinkronkan dengan localStorage)
+        const defaultRuteTersimpan = [
+            { id: "dago-kalapa-1", routeId: "dago-kalapa", nama: "Dago–Kalapa", keterangan: "Rute favorit - 3 Menit" },
+            { id: "dago-kalapa-2", routeId: "dago-kalapa", nama: "Dago–Kalapa", keterangan: "Rute favorit - 3 Menit" },
+            { id: "dago-kalapa-3", routeId: "dago-kalapa", nama: "Dago–Kalapa", keterangan: "Rute favorit - 3 Menit" }
+        ];
+
+        // Data Halte Favorit
+        const defaultHalteTersimpan = [
+            { id: "halte-cibiru", nama: "Halte Bundaran Cibiru", keterangan: "Halte favorit • 120 m dari Anda" },
+            { id: "halte-dipatiukur", nama: "Halte UNPAD Dipatiukur", keterangan: "Halte favorit • Koridor K5" },
+            { id: "halte-kalapa", nama: "Terminal Kebon Kalapa", keterangan: "Halte favorit • Pusat Transit" }
+        ];
+
+        let daftarRute = JSON.parse(localStorage.getItem("tt_favorit_rute_list") || "null") || defaultRuteTersimpan;
+        let daftarHalte = JSON.parse(localStorage.getItem("tt_favorit_halte_list") || "null") || defaultHalteTersimpan;
+
+        function gantiTabTersimpan(tab) {
+            tabAktif = tab;
+            const btnRute = document.getElementById("tabBtnRute");
+            const btnHalte = document.getElementById("tabBtnHalte");
+
+            if (tab === "rute") {
+                btnRute.className = "px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#0056A3] text-white transition";
+                btnHalte.className = "px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition";
+            } else {
+                btnHalte.className = "px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#0056A3] text-white transition";
+                btnRute.className = "px-6 py-1.5 rounded-full text-[12px] font-bold bg-[#E0F2FE] text-[#00529B] hover:bg-sky-200/70 transition";
+            }
+
+            renderDaftar();
+        }
+
+        function hapusFavorit(event, id) {
+            event.stopPropagation();
+            if (tabAktif === "rute") {
+                daftarRute = daftarRute.filter(item => item.id !== id);
+                localStorage.setItem("tt_favorit_rute_list", JSON.stringify(daftarRute));
+            } else {
+                daftarHalte = daftarHalte.filter(item => item.id !== id);
+                localStorage.setItem("tt_favorit_halte_list", JSON.stringify(daftarHalte));
+            }
+            renderDaftar();
+        }
+
+        function pulihkanDefault() {
+            if (tabAktif === "rute") {
+                daftarRute = [...defaultRuteTersimpan];
+                localStorage.setItem("tt_favorit_rute_list", JSON.stringify(daftarRute));
+            } else {
+                daftarHalte = [...defaultHalteTersimpan];
+                localStorage.setItem("tt_favorit_halte_list", JSON.stringify(daftarHalte));
+            }
+            renderDaftar();
+        }
+
+        function renderDaftar() {
+            const container = document.getElementById("listItemTersimpan");
+            const data = tabAktif === "rute" ? daftarRute : daftarHalte;
+
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 bg-[#F8FAFC] rounded-2xl border border-slate-200/80">
+                        <p class="text-sm font-bold text-slate-700">Belum ada ${tabAktif} tersimpan</p>
+                        <p class="text-xs text-slate-500 mt-1">Simpan ${tabAktif} favorit Anda agar lebih cepat diakses saat bepergian.</p>
+                        <button type="button" onclick="pulihkanDefault()"
+                                class="mt-4 px-4 py-2 rounded-xl bg-[#0056A3] text-white text-xs font-bold">
+                            Muat Contoh ${tabAktif === "rute" ? "Rute" : "Halte"}
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = data.map(item => {
+                const targetUrl = tabAktif === "rute"
+                    ? `detail-rute.html?id=${item.routeId || "dago-kalapa"}`
+                    : `dashboard-user.html`;
+
+                return `
+                <article onclick="window.location.href='${targetUrl}'"
+                         class="bg-[#F8FAFC] hover:bg-slate-100/90 border border-slate-200/80 rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+                    <div>
+                        <h3 class="text-[13.5px] font-extrabold text-slate-800 leading-snug">
+                            ${item.nama}
+                        </h3>
+                        <p class="text-[10.5px] font-medium text-slate-500 mt-0.5">
+                            ${item.keterangan}
+                        </p>
+                    </div>
+
+                    <button type="button" onclick="hapusFavorit(event, '${item.id}')"
+                            title="Hapus dari tersimpan"
+                            class="p-1.5 text-[#063356] hover:text-amber-500 transition shrink-0">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                    </button>
+                </article>`;
+            }).join("");
+        }
+
+        renderDaftar();
+    </script>
+</body>
+</html>
