@@ -1,9 +1,10 @@
 import {
-  INITIAL_CORRIDORS,
+  CORRIDORS,
   INITIAL_FLEET,
   INITIAL_REPORTS,
-  INITIAL_ANNOUNCEMENTS,
-  INITIAL_DRIVER_HISTORY,
+  ADMIN_ANNOUNCEMENTS,
+  DRIVER_TRIP_HISTORY,
+  INITIAL_ACCOUNTS,
 } from './data.js';
 
 function deepClone(obj) {
@@ -17,9 +18,6 @@ function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-const STORAGE_KEY = 'transtrack_state_v1';
- d15401f (fix(frontend): export escapeHtml and complete state module)
-
 export function escapeHtml(value = '') {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -30,32 +28,36 @@ export function escapeHtml(value = '') {
 }
 
 export const state = {
+  // Authentication & Start Screen
   authenticated: false,
-  authStep: 'start',
-  authRole: 'passenger',
-  currentUserId: null,
-  role: 'passenger',
+  authStep: 'start', // 'start' | 'choose-role' | 'login' | 'register' | 'forgot'
+  authRole: 'passenger', // 'passenger' | 'driver' | 'admin'
+
+  role: 'passenger', // 'passenger' | 'driver' | 'admin'
+  // Passenger tabs: 'home' | 'routes' | 'saved' | 'profile' (+ subview 'report')
+  // Driver tabs: 'driver-home' | 'driver-trip' | 'driver-history' | 'driver-profile' (+ subview 'driver-report')
+  // Admin tabs: 'admin-home' | 'admin-fleet' | 'admin-routes' | 'admin-reports' | 'admin-accounts'
   tab: 'home',
 
-  apiMode: 'demo',
-  backendReachable: false,
-  wsConnected: false,
-  lastSyncAt: '-',
-
-  bannerDismissed: false,
-  plannerOrigin: 'Lokasi Anda (Cibiru, Bandung)',
-  plannerDest: 'UNPAD Dipatiukur',
-  plannerFilter: 'all',
-  routeSearchQuery: '',
-
+  // Passenger detail subviews
   selectedCorridorId: null,
+  expandedStopId: null,
   selectedHalteId: null,
   selectedFleetId: null,
-  expandedStopId: null,
+  savedSubTab: 'routes', // 'routes' | 'stops'
+  reportSubTab: 'form', // 'form' | 'history'
+  reportType: 'Armada Telat',
 
+  // Route planner
+  plannerOrigin: 'Lokasi Anda (Cibiru, Bandung)',
+  plannerDest: 'Kebon Kalapa',
+  plannerFilter: 'fastest', // 'fastest' | 'least-walk' | 'cheapest'
+  routeSearchQuery: '',
+
+  // Map state
   mapFilterCorridor: 'ALL',
   showLiveBuses: true,
-
+  bannerDismissed: false,
 
   // Data collections
   corridors: deepClone(CORRIDORS || []),
@@ -66,62 +68,59 @@ export const state = {
   driverNotifications: [], // Diisi dari GET /api/supir/notifikasi & /topic/notifikasi/{idAkun}
   accounts: deepClone(INITIAL_ACCOUNTS || []),
 
-  savedRouteIds: ['K1'],
-  savedStopIds: ['H-K1-1'],
-  savedSubTab: 'routes',
- d15401f (fix(frontend): export escapeHtml and complete state module)
+  // Saved bookmarks
+  savedRouteIds: ['R1', 'R5'],
+  savedStopIds: ['H-SUMMARECON', 'H-ALMASOEM'],
 
-  reportSubTab: 'form',
-  reportType: 'Keterlambatan',
-
-  corridors: structuredClone(INITIAL_CORRIDORS || []),
-  fleet: structuredClone(INITIAL_FLEET || []),
-  reports: structuredClone(INITIAL_REPORTS || []),
-  announcements: structuredClone(INITIAL_ANNOUNCEMENTS || []),
-  driverHistory: structuredClone(INITIAL_DRIVER_HISTORY || []),
-
+  // Passenger profile
   passengerProfile: {
+    idAkun: null,
+    idPengguna: null,
     name: 'Putri Nurfatimah',
     initials: 'PN',
-    email: 'putrinurfatimah@gmail.com',
-    phone: '0812-3456-7890',
+    email: 'putrinurfatimah@student.upi.edu',
+    phone: '+62 8123-4567-8901',
+    preference: 'Tercepat: jalan kaki maks. 300 m',
     notificationsEnabled: true,
     locationEnabled: true,
-    passwordUpdatedAt: null,
   },
 
+  // Driver state
   driverState: {
-    name: 'Asep Supriatna',
-    initials: 'AS',
-    email: 'supir@transtrack.id',
-    phone: '0813-2222-3333',
+    idAkun: null,
+    idSupir: null,
+    name: 'Guntur D. K. W. D. P',
+    initials: 'GD',
+    email: 'gunturdkwdp@transtrack.id',
     driverId: 'SPR-014',
-    fleetId: 'BRT-01',
-    corridorId: 'K1',
+    fleetId: 'TT-04',
+    corridorId: 'R1',
+    phone: '+62 8123-4567-8901',
+    sim: '17267-28811-92461',
     online: true,
     tripActive: false,
     tripSeconds: 0,
-    currentStopIdx: 0,
-    passengerCount: 12,
-    roadCondition: 'Lancar',
-    reportType: 'Kemacetan',
+    currentStopIdx: 1, // 0..stops.length-1
+    roadCondition: 'Lancar', // 'Lancar' | 'Padat' | 'Macet'
     shareLocation: true,
     adminNotif: true,
-    lastGpsPush: '-',
+    reportType: 'Kendaraan Bermasalah',
   },
 
+  // Admin UI state
   adminState: {
-    fleetFilter: 'ALL',
+    idAkun: null,
+    idAdmin: null,
+    fleetFilter: 'Semua', // 'Semua' | 'Aktif' | 'Standby' | 'Servis' | 'Nonaktif'
     fleetSearch: '',
-    selectedAdminRouteId: 'K1',
-    reportFilter: 'ALL',
-    selectedReportId: 'LP-0128',
-    accountSubTab: 'users',
+    reportFilter: 'Semua', // 'Semua' | 'Baru' | 'Diproses' | 'Selesai' | 'Ditolak'
+    selectedReportId: 'LP-0127', // Diisi ulang dari idLaporan backend saat fetch
+    selectedAdminRouteId: 'R1',
+    accountSubTab: 'drivers', // 'drivers' | 'passengers'
   },
 };
 
 const listeners = new Set();
-
 
 export function subscribe(fn) {
   if (typeof fn !== 'function') return () => {};
@@ -149,60 +148,25 @@ export function formatTimer(totalSeconds) {
   const mins = String(Math.floor(safe / 60)).padStart(2, '0');
   const secs = String(safe % 60).padStart(2, '0');
   return `${mins}:${secs}`;
-
-export function subscribe(listener) {
-  if (typeof listener === 'function') {
-    listeners.add(listener);
-  }
-  return () => listeners.delete(listener);
 }
 
-export function notify(reason = 'update') {
-  for (const listener of listeners) {
-    try {
-      listener(state, reason);
-    } catch (err) {
-      console.error('State listener error:', err);
-    }
-  }
-}
+const STORAGE_KEY = 'transtrack_erpeel_v2';
 
-export function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-export function formatTimer(totalSeconds = 0) {
-  const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
-  const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-  const s = String(sec % 60).padStart(2, '0');
-  return `${h}:${m}:${s}`;
- d15401f (fix(frontend): export escapeHtml and complete state module)
-}
-
-export function saveStateToStorage(currentState = state) {
+export function saveStateToStorage(targetState = state) {
   try {
-    const snapshot = {
-      savedRouteIds: currentState.savedRouteIds,
-      savedStopIds: currentState.savedStopIds,
-      passengerProfile: currentState.passengerProfile,
-      driverState: {
-        name: currentState.driverState.name,
-        initials: currentState.driverState.initials,
-        email: currentState.driverState.email,
-        phone: currentState.driverState.phone,
-        driverId: currentState.driverState.driverId,
-        shareLocation: currentState.driverState.shareLocation,
-        adminNotif: currentState.driverState.adminNotif,
-      },
-      driverHistory: currentState.driverHistory,
+    const payload = {
+      role: targetState.role,
+      authRole: targetState.authRole,
+      passengerProfile: targetState.passengerProfile,
+      savedRouteIds: targetState.savedRouteIds,
+      savedStopIds: targetState.savedStopIds,
+      reports: targetState.reports,
+      fleet: targetState.fleet,
+      corridors: targetState.corridors,
+      driverHistory: targetState.driverHistory,
+      driverState: targetState.driverState,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (err) {
     console.warn('Gagal menyimpan state ke localStorage:', err);
   }
@@ -243,23 +207,10 @@ export function loadStateFromStorage(targetState = state) {
     // Selalu mulai dari layar auth saat refresh penuh
     targetState.authenticated = false;
     targetState.authStep = 'start';
-
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed.savedRouteIds)) targetState.savedRouteIds = parsed.savedRouteIds;
-    if (Array.isArray(parsed.savedStopIds)) targetState.savedStopIds = parsed.savedStopIds;
-    if (parsed.passengerProfile && typeof parsed.passengerProfile === 'object') {
-      Object.assign(targetState.passengerProfile, parsed.passengerProfile);
-    }
-    if (parsed.driverState && typeof parsed.driverState === 'object') {
-      Object.assign(targetState.driverState, parsed.driverState);
-    }
-    if (Array.isArray(parsed.driverHistory)) targetState.driverHistory = parsed.driverHistory;
- d15401f (fix(frontend): export escapeHtml and complete state module)
   } catch (err) {
     console.warn('Gagal memuat state dari localStorage:', err);
   }
 }
-
 
 export function clearLocalCache(targetState = state) {
   try {
@@ -270,12 +221,4 @@ export function clearLocalCache(targetState = state) {
   } catch (err) {
     console.warn('Gagal menghapus cache localStorage:', err);
   }
-
-export function clearLocalCache() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (err) {
-    console.warn('Gagal membersihkan cache lokal:', err);
-  }
 }
- d15401f (fix(frontend): export escapeHtml and complete state module)
