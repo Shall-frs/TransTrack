@@ -36,7 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
 
             // Pastikan token valid secara kriptografi DAN belum di-logout di tabel sesi_login
-            if (jwtUtil.isTokenValid(token) && sesiLoginRepository.findByTokenAndIsActiveTrue(token).isPresent()) {
+            if (jwtUtil.isTokenValid(token) && sesiLoginRepository.findByTokenJwtAndStatusSesi(token, "aktif").isPresent()) {
                 String email = jwtUtil.extractEmail(token);
                 String role = jwtUtil.extractRole(token);
 

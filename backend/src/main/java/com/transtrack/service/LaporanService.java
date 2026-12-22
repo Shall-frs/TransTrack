@@ -5,13 +5,16 @@ import com.transtrack.dto.LaporanResponse;
 import com.transtrack.model.Akun;
 import com.transtrack.model.Armada;
 import com.transtrack.model.Laporan;
+import com.transtrack.model.Pengguna;
 import com.transtrack.repository.AkunRepository;
 import com.transtrack.repository.ArmadaRepository;
 import com.transtrack.repository.LaporanRepository;
+import com.transtrack.repository.PenggunaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -20,13 +23,16 @@ public class LaporanService {
 
     private final LaporanRepository laporanRepository;
     private final AkunRepository akunRepository;
+    private final PenggunaRepository penggunaRepository;
     private final ArmadaRepository armadaRepository;
 
     public LaporanService(LaporanRepository laporanRepository,
                           AkunRepository akunRepository,
+                          PenggunaRepository penggunaRepository,
                           ArmadaRepository armadaRepository) {
         this.laporanRepository = laporanRepository;
         this.akunRepository = akunRepository;
+        this.penggunaRepository = penggunaRepository;
         this.armadaRepository = armadaRepository;
     }
 
@@ -37,23 +43,22 @@ public class LaporanService {
             throw new IllegalArgumentException("idArmada, kategoriMasalah, dan deskripsi wajib diisi.");
         }
 
-        Akun pelapor = akunRepository.findByEmail(emailPengguna)
+        Akun akun = akunRepository.findByEmail(emailPengguna)
                 .orElseThrow(() -> new IllegalArgumentException("Akun pelapor tidak ditemukan."));
+
+        Pengguna pengguna = penggunaRepository.findByIdAkun(akun.getIdAkun())
+                .orElseThrow(() -> new IllegalArgumentException("Profil pengguna tidak ditemukan."));
 
         Armada armada = armadaRepository.findById(req.getIdArmada())
                 .orElseThrow(() -> new IllegalArgumentException("Armada dengan ID tersebut tidak ditemukan."));
 
-        String tanggal = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
-        long urutan = laporanRepository.count() + 1;
-        String nomorTiket = String.format("TKT-%s-%03d", tanggal, urutan);
-
         Laporan laporan = new Laporan();
-        laporan.setNomorTiket(nomorTiket);
-        laporan.setPengguna(pelapor);
-        laporan.setArmada(armada);
+        laporan.setIdPengguna(pengguna.getIdPengguna());
+        laporan.setIdArmada(armada.getIdArmada());
         laporan.setKategoriMasalah(req.getKategoriMasalah());
-        laporan.setDeskripsi(req.getDeskripsi());
-        laporan.setStatusLaporan("PENDING");
+        laporan.setDeskripsiLaporan(req.getDeskripsi());
+        laporan.setStatusLaporan("menunggu");
+        laporan.setWaktuLapor(LocalDateTime.now());
 
         Laporan tersimpan = laporanRepository.save(laporan);
         return mapToResponse(tersimpan);
@@ -61,27 +66,46 @@ public class LaporanService {
 
     @Transactional(readOnly = true)
     public List<LaporanResponse> getLaporanSaya(String emailPengguna) {
-        Akun pelapor = akunRepository.findByEmail(emailPengguna)
+        Akun akun = akunRepository.findByEmail(emailPengguna)
                 .orElseThrow(() -> new IllegalArgumentException("Akun tidak ditemukan."));
 
-        return laporanRepository.findByPenggunaIdAkunOrderByCreatedAtDesc(pelapor.getIdAkun())
+        Pengguna pengguna = penggunaRepository.findByIdAkun(akun.getIdAkun())
+                .orElseThrow(() -> new IllegalArgumentException("Profil pengguna tidak ditemukan."));
+
+        return laporanRepository.findByIdPenggunaOrderByWaktuLaporDesc(pengguna.getIdPengguna())
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
     public LaporanResponse mapToResponse(Laporan l) {
+        String namaPelapor = penggunaRepository.findById(l.getIdPengguna())
+                .flatMap(p -> akunRepository.findById(p.getIdAkun()))
+                .map(Akun::getNama)
+                .orElse("Pengguna #" + l.getIdPengguna());
+
+        Armada armada = (l.getIdArmada() != null)
+                ? armadaRepository.findById(l.getIdArmada()).orElse(null)
+                : null;
+
+        String kodeArmada = (armada != null) ? armada.getKodeArmada() : "-";
+        String platNomor = (armada != null) ? armada.getNomorPolisi() : "-";
+
+        String tanggal = (l.getWaktuLapor() != null ? l.getWaktuLapor().toLocalDate() : LocalDate.now())
+                .format(DateTimeFormatter.BASIC_ISO_DATE);
+        String nomorTiket = String.format("TKT-%s-%03d", tanggal, l.getIdLaporan());
+
         return new LaporanResponse(
                 l.getIdLaporan(),
-                l.getNomorTiket(),
-                l.getPengguna().getNama(),
-                l.getArmada().getKodeArmada(),
-                l.getArmada().getPlatNomor(),
+                nomorTiket,
+                namaPelapor,
+                kodeArmada,
+                platNomor,
                 l.getKategoriMasalah(),
-                l.getDeskripsi(),
+                l.getDeskripsiLaporan(),
                 l.getStatusLaporan(),
                 l.getCatatanAdmin(),
-                l.getCreatedAt()
+                l.getWaktuLapor()
         );
     }
 }

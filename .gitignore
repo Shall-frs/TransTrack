@@ -11,3 +11,6 @@ Thumbs.db
 
 # File log sementara
 *.log
+*.zip
+isi_*.txt
+frontend_lama/

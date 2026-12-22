@@ -1,0 +1,627 @@
+/* ================= TRANSISI ANTARHALAMAN ================= */
+body {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.page-ready {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.page-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+/* ================= TOMBOL KEMBALI ================= */
+.top-nav-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.btn-back-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(9, 82, 150, 0.08);
+  color: #095296;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-back-page:hover {
+  background: rgba(9, 82, 150, 0.15);
+}
+
+.btn-back-page:active {
+  transform: scale(0.97);
+}
+
+.btn-back-page svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ================= PENINGKATAN TAMPILAN DESKTOP (>= 768px) ================= */
+@media (min-width: 768px) {
+  .desktop-brand-panel {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #04395e 0%, #095296 52%, #2998e8 100%) !important;
+    color: #ffffff;
+  }
+
+  /* Ornamen lingkaran halus di latar panel kiri */
+  .desktop-brand-panel::before,
+  .desktop-brand-panel::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .desktop-brand-panel::before {
+    width: 340px;
+    height: 340px;
+    top: -90px;
+    left: -90px;
+  }
+
+  .desktop-brand-panel::after {
+    width: 280px;
+    height: 280px;
+    bottom: -80px;
+    right: -60px;
+  }
+
+  .brand-panel-content {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    padding: 36px 32px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 20px 45px rgba(3, 35, 62, 0.25);
+  }
+
+  .panel-logo {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .panel-title {
+    color: #ffffff !important;
+  }
+
+  .panel-tagline {
+    color: #bae6fd !important;
+  }
+
+  .panel-desc {
+    color: #e0f2fe !important;
+  }
+
+  /* Area kanan & kartu form lebih elegan di PC */
+  .login-area,
+  .register-area,
+  .forgot-area,
+  .otp-area,
+  .reset-area,
+  .status-area,
+  .role-area,
+  .auth-area {
+    background: linear-gradient(180deg, #f3f8fc 0%, #e7f2fa 100%) !important;
+  }
+
+  .login-wrapper,
+  .register-wrapper,
+  .forgot-wrapper,
+  .otp-wrapper,
+  .reset-wrapper,
+  .status-wrapper,
+  .role-wrapper,
+  .auth-wrapper {
+    background: #ffffff !important;
+    border: 1px solid #e2ecf4;
+    border-radius: 24px !important;
+    box-shadow: 0 18px 42px rgba(9, 82, 150, 0.08);
+    padding: 40px 36px !important;
+  }
+
+  /* Peningkatan halaman onboarding (index.html) di desktop */
+  #onboarding-screen .onboarding-top {
+    background: radial-gradient(circle at top left, #f4faff 0%, #ffffff 65%);
+  }
+
+  #onboarding-screen .onboarding-bottom {
+    background: linear-gradient(155deg, #04395e 0%, #095296 55%, #1e88e5 100%);
+    box-shadow: -16px 0 40px rgba(3, 53, 84, 0.14);
+  }
+
+  #onboarding-screen .desktop-action-title {
+    color: #ffffff !important;
+  }
+
+  #onboarding-screen .desktop-action-desc {
+    color: #dbeafe !important;
+  }
+}
+
+/* ================= POP-UP PERINGATAN KUSTOM ================= */
+/* OTP 6 Kotak (mirip referensi) */
+.otp-legacy-area {
+  background: linear-gradient(180deg, #ffffff 0%, #f4faff 55%, #bfe6ff 100%) !important;
+}
+.otp-legacy-wrapper {
+  text-align: center;
+  max-width: 440px !important;
+}
+.otp-legacy-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #095296;
+  margin-bottom: 8px;
+}
+.otp-legacy-sub {
+  font-size: 13.5px;
+  color: #1d6fa5;
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.otp-box {
+  height: 52px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #033554;
+  background: #ffffff;
+  border: 1.5px solid #9cb8cf;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.otp-box:focus {
+  border-color: #095296;
+  box-shadow: 0 0 0 4px rgba(9, 82, 150, 0.16);
+  transform: translateY(-2px);
+}
+.otp-resend-row {
+  font-size: 12.5px;
+  color: #5b7180;
+  margin-bottom: 22px;
+}
+.otp-resend-btn {
+  background: none;
+  border: none;
+  color: #095296;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.otp-confirm-btn {
+  width: 100%;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #095296 0%, #0056a3 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(9, 82, 150, 0.25);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.otp-confirm-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.otp-confirm-btn:active {
+  transform: scale(0.98);
+}
+
+/* Transisi lebih halus (spring-like + blur ringan) */
+.legacy-step-anim {
+  animation: ttStepSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ttStepSlideIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(18px, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Pop-up kustom yang lebih berkarakter */
+.tt-modal-backdrop {
+  z-index: 99999 !important;
+  background: rgba(3, 53, 84, 0.52) !important;
+  backdrop-filter: blur(7px) !important;
+}
+.tt-modal-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(102, 196, 255, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%) !important;
+  box-shadow: 0 28px 65px rgba(3, 53, 84, 0.32) !important;
+}
+.tt-modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #033554, #095296, #66c4ff);
+}
+.tt-modal-btn {
+  background: linear-gradient(135deg, #095296 0%, #1d78c1 100%) !important;
+  box-shadow: 0 8px 20px rgba(9, 82, 150, 0.24);
+}
+/* Sorot kolom yang bermasalah */
+.input-error {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14) !important;
+} 
+
+.tt-modal-backdrop {
+  z-index: 10000;
+}
+
+.legacy-step-anim {
+  animation: legacyStepIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes legacyStepIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ================= FIX SPLIT-SCREEN AUTH DESKTOP ================= */
+.auth-root .legacy-auth-shell,
+.auth-root .page-layout {
+  width: 100%;
+  min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+  .auth-root .page-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+  }
+
+  .auth-root .desktop-brand-panel {
+    flex: 1 1 48% !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 48px !important;
+  }
+
+  .auth-root .login-area,
+  .auth-root .register-area {
+    flex: 1 1 52% !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 36px 40px !important;
+  }
+
+  .auth-root .login-wrapper,
+  .auth-root .register-wrapper {
+    width: 100% !important;
+    max-width: 430px !important;
+    min-height: auto !important;
+    margin: 0 !important;
+  }
+}
+/* ================= POP-UP KUSTOM LENGKAP ================= */
+.tt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 53, 84, 0.52);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.tt-modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tt-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  text-align: center;
+  overflow: hidden;
+  border: 1px solid rgba(102, 196, 255, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+  box-shadow: 0 28px 65px rgba(3, 53, 84, 0.32);
+  transform: translateY(18px) scale(0.94);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tt-modal-backdrop.show .tt-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.tt-modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #033554, #095296, #66c4ff);
+}
+
+.tt-modal-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fef3c7;
+  color: #b45309;
+  animation: ttIconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tt-modal-icon.success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tt-modal-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+@keyframes ttIconPop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.tt-modal-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #033554;
+  margin-bottom: 8px;
+}
+
+.tt-modal-message {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #4f687a;
+  margin-bottom: 22px;
+}
+
+.tt-modal-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #095296 0%, #1d78c1 100%);
+  box-shadow: 0 8px 20px rgba(9, 82, 150, 0.24);
+  transition: transform 0.16s ease, filter 0.2s ease;
+}
+
+/* ================= TRANSISI HALAMAN ================= */
+.tt-route-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: linear-gradient(135deg, #033554 0%, #095296 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tt-route-transition.active {
+  opacity: 0.28;
+  pointer-events: auto;
+}
+
+/* ================= TOAST (MAKSIMAL 2, ANTI NUMPUK) ================= */
+.tt-toast-container {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 99995;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  max-width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.tt-toast {
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  background: #146c43;
+  box-shadow: 0 10px 24px rgba(3, 53, 84, 0.24);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.22s ease;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tt-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= POP-UP KUSTOM ================= */
+.tt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 53, 84, 0.52);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.tt-modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tt-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  text-align: center;
+  overflow: hidden;
+  border: 1px solid rgba(102, 196, 255, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+  box-shadow: 0 28px 65px rgba(3, 53, 84, 0.32);
+  transform: translateY(16px) scale(0.95);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tt-modal-backdrop.show .tt-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.tt-modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #033554, #095296, #66c4ff);
+}
+
+.tt-modal-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.tt-modal-icon.success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tt-modal-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.tt-modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #033554;
+  margin-bottom: 8px;
+}
+
+.tt-modal-message {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #4f687a;
+  margin-bottom: 20px;
+}
+
+.tt-modal-btn {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #095296 0%, #1d78c1 100%);
+}
+
+.input-box.has-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-box.has-toggle .form-input {
+  padding-right: 44px;
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.toggle-pw-btn:hover {
+  color: #033554;
+  background: rgba(9, 82, 150, 0.08);
+}
+
+.toggle-pw-btn svg {
+  width: 18px;
+  height: 18px;
+}

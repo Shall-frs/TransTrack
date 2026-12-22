@@ -6,58 +6,46 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "notifikasi")
 public class Notifikasi {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_notifikasi")
     private Integer idNotifikasi;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_supir", nullable = false)
-    private Akun supir;
+    @Column(name = "id_supir")
+    private Integer idSupir;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_trayek")
-    private Trayek trayek;
+    @Column(name = "id_trayek")
+    private Integer idTrayek;
 
-    @Column(nullable = false, length = 120)
-    private String judul;
+    @Column(name = "judul_notifikasi", nullable = false, length = 150)
+    private String judulNotifikasi;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(name = "pesan", nullable = false, columnDefinition = "TEXT")
     private String pesan;
 
-    @Column(name = "status_kirim", nullable = false, length = 20)
-    private String statusKirim = "PENDING"; // PENDING, TERKIRIM, atau DIBACA
+    @Column(name = "jenis_perubahan", nullable = false, length = 50)
+    private String jenisPerubahan;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "status_pengiriman", nullable = false, length = 20)
+    private String statusPengiriman = "terkirim"; // pending, terkirim, dibaca, gagal
 
-    @Column(name = "sent_at")
-    private LocalDateTime sentAt;
-
-    public Notifikasi() {}
+    @Column(name = "waktu_kirim", nullable = false)
+    private LocalDateTime waktuKirim = LocalDateTime.now();
 
     public Integer getIdNotifikasi() { return idNotifikasi; }
     public void setIdNotifikasi(Integer idNotifikasi) { this.idNotifikasi = idNotifikasi; }
-
-    public Akun getSupir() { return supir; }
-    public void setSupir(Akun supir) { this.supir = supir; }
-
-    public Trayek getTrayek() { return trayek; }
-    public void setTrayek(Trayek trayek) { this.trayek = trayek; }
-
-    public String getJudul() { return judul; }
-    public void setJudul(String judul) { this.judul = judul; }
-
+    public Integer getIdSupir() { return idSupir; }
+    public void setIdSupir(Integer idSupir) { this.idSupir = idSupir; }
+    public Integer getIdTrayek() { return idTrayek; }
+    public void setIdTrayek(Integer idTrayek) { this.idTrayek = idTrayek; }
+    public String getJudulNotifikasi() { return judulNotifikasi; }
+    public void setJudulNotifikasi(String judulNotifikasi) { this.judulNotifikasi = judulNotifikasi; }
     public String getPesan() { return pesan; }
     public void setPesan(String pesan) { this.pesan = pesan; }
-
-    public String getStatusKirim() { return statusKirim; }
-    public void setStatusKirim(String statusKirim) { this.statusKirim = statusKirim; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    public LocalDateTime getSentAt() { return sentAt; }
-    public void setSentAt(LocalDateTime sentAt) { this.sentAt = sentAt; }
+    public String getJenisPerubahan() { return jenisPerubahan; }
+    public void setJenisPerubahan(String jenisPerubahan) { this.jenisPerubahan = jenisPerubahan; }
+    public String getStatusPengiriman() { return statusPengiriman; }
+    public void setStatusPengiriman(String statusPengiriman) { this.statusPengiriman = statusPengiriman; }
+    public LocalDateTime getWaktuKirim() { return waktuKirim; }
+    public void setWaktuKirim(LocalDateTime waktuKirim) { this.waktuKirim = waktuKirim; }
 }

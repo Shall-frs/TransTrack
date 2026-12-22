@@ -1,0 +1,307 @@
+
+.auth-root .page-layout {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Panel samping disembunyikan di layar mobile */
+.auth-root .desktop-brand-panel {
+  display: none;
+}
+
+/* ================= TAMPILAN MOBILE (< 768px) ================= */
+.login-area {
+  flex: 1;
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f7fbff 42%,
+    #d6efff 78%,
+    #9fdcff 100%
+  );
+  display: flex;
+  justify-content: center;
+}
+
+.login-wrapper {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  padding: 48px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.login-header {
+  margin-bottom: 28px;
+}
+
+.login-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #033554;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.login-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: #4f687a;
+  line-height: 1.5;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-root .form-group {
+  margin-bottom: 16px;
+}
+
+.auth-root .form-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #033554;
+  margin-bottom: 8px;
+}
+
+.input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: #f8f9fa;
+  border: 1px solid #d5dde3;
+  border-radius: 10px;
+  padding: 0 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-box:focus-within {
+  background-color: #ffffff;
+  border-color: #033554;
+  box-shadow: 0 0 0 3px rgba(3, 53, 84, 0.1);
+}
+
+.input-icon {
+  width: 18px;
+  height: 18px;
+  color: #7c8b96;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.auth-root .form-input {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 13px 0;
+  font-size: 13.5px;
+  color: #033554;
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: #9aa6b0;
+}
+
+.toggle-password-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c8b96;
+}
+
+.toggle-password-btn:hover {
+  color: #033554;
+}
+
+.toggle-password-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.forgot-password-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.forgot-link {
+  font-size: 8px;
+  font-weight: 700;
+  color: #033554;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.auth-root .btn {
+  width: 100%;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+ 
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-navy {
+  margin-top: 10px;
+  background-color: #033554;
+  color: #ffffff;
+  border: none;
+  padding: 14px;
+}
+
+.btn-navy:hover {
+  background-color: #02263d;
+}
+
+.divider-text {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #566a78;
+  margin: 16px 0;
+}
+
+.btn-google {
+  background-color: #ffffff;
+  color: #033554;
+  border: 1px solid #d5dde3;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(3, 53, 84, 0.05);
+}
+
+.btn-google:hover {
+  background-color: #f8fbfe;
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.register-prompt {
+  text-align: center;
+  font-size: 12.5px;
+  color: #4f687a;
+  margin-top: 18px;
+}
+
+.register-link {
+  color: #033554;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-link:hover {
+  text-decoration: underline;
+}
+
+.terms-text {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #5b7180;
+  margin-top: 28px;
+}
+
+.terms-text a {
+  color: #033554;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.terms-text a:hover {
+  text-decoration: underline;
+}
+
+/* ================= TAMPILAN TABLET & PC (>= 768px) ================= */
+@media (min-width: 768px) {
+  .auth-root .page-layout {
+    flex-direction: row;
+  }
+
+  .desktop-brand-panel {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 48px;
+    background: linear-gradient(160deg, #b8e6ff 0%, #66c4ff 100%);
+  }
+
+  .brand-panel-content {
+    max-width: 420px;
+    text-align: center;
+  }
+
+  .panel-logo {
+    width: 170px;
+    height: auto;
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #033554;
+  }
+
+  .panel-tagline {
+    font-size: 12px;
+    font-weight: 700;
+    color: #033554;
+    letter-spacing: 0.8px;
+    margin-top: 6px;
+    margin-bottom: 18px;
+  }
+
+  .panel-desc {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #083d5e;
+  }
+
+  .auth-root .login-area {
+    flex: 1.1;
+    background: #ffffff;
+    align-items: center;
+    padding: 32px;
+  }
+
+  .login-wrapper {
+    min-height: auto;
+    padding: 36px 32px;
+    border-radius: 20px;
+    background-color: #ffffff;
+  }
+
+  .login-title {
+    font-size: 28px;
+  }
+}

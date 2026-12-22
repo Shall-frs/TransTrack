@@ -3,18 +3,14 @@ package com.transtrack.service;
 import com.transtrack.dto.ArmadaMonitoringResponse;
 import com.transtrack.dto.NotifikasiResponse;
 import com.transtrack.dto.UpdatePosisiRequest;
-import com.transtrack.model.Akun;
-import com.transtrack.model.Armada;
-import com.transtrack.model.Notifikasi;
-import com.transtrack.model.PosisiArmada;
-import com.transtrack.repository.AkunRepository;
-import com.transtrack.repository.ArmadaRepository;
-import com.transtrack.repository.NotifikasiRepository;
-import com.transtrack.repository.PosisiArmadaRepository;
+import com.transtrack.model.*;
+import com.transtrack.repository.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -23,19 +19,25 @@ import java.util.Optional;
 public class SupirService {
 
     private final AkunRepository akunRepository;
+    private final SupirRepository supirRepository;
     private final ArmadaRepository armadaRepository;
-    private final PosisiArmadaRepository posisiArmadaRepository;
+    private final TrayekRepository trayekRepository;
+    private final StatusKapasitasRepository statusKapasitasRepository;
     private final NotifikasiRepository notifikasiRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     public SupirService(AkunRepository akunRepository,
+                        SupirRepository supirRepository,
                         ArmadaRepository armadaRepository,
-                        PosisiArmadaRepository posisiArmadaRepository,
+                        TrayekRepository trayekRepository,
+                        StatusKapasitasRepository statusKapasitasRepository,
                         NotifikasiRepository notifikasiRepository,
                         SimpMessagingTemplate messagingTemplate) {
         this.akunRepository = akunRepository;
+        this.supirRepository = supirRepository;
         this.armadaRepository = armadaRepository;
-        this.posisiArmadaRepository = posisiArmadaRepository;
+        this.trayekRepository = trayekRepository;
+        this.statusKapasitasRepository = statusKapasitasRepository;
         this.notifikasiRepository = notifikasiRepository;
         this.messagingTemplate = messagingTemplate;
     }
@@ -45,25 +47,27 @@ public class SupirService {
                 .orElseThrow(() -> new IllegalArgumentException("Akun supir tidak ditemukan."));
     }
 
+    private Supir getProfilSupir(Akun akun) {
+        return supirRepository.findByIdAkun(akun.getIdAkun())
+                .orElseThrow(() -> new IllegalArgumentException("Profil supir tidak ditemukan."));
+    }
+
     private Armada getArmadaMilikSupir(Integer idSupir) {
-        return armadaRepository.findBySupirIdAkun(idSupir)
+        return armadaRepository.findAll().stream()
+                .filter(a -> idSupir.equals(a.getIdSupir()))
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Anda belum ditugaskan pada armada mana pun."));
     }
 
     @Transactional(readOnly = true)
     public ArmadaMonitoringResponse getInfoArmadaSaya(String emailSupir) {
-        Akun supir = getAkunSupir(emailSupir);
-        Armada armada = getArmadaMilikSupir(supir.getIdAkun());
-        Optional<PosisiArmada> posisiOpt = posisiArmadaRepository
-                .findTopByArmadaIdArmadaOrderByWaktuCatatDesc(armada.getIdArmada());
+        Akun akun = getAkunSupir(emailSupir);
+        Supir supir = getProfilSupir(akun);
+        Armada armada = getArmadaMilikSupir(supir.getIdSupir());
+        Optional<StatusKapasitas> kapOpt = statusKapasitasRepository
+                .findTopByIdArmadaOrderByWaktuUpdateDesc(armada.getIdArmada());
 
-        return buildMonitoringResponse(
-                armada,
-                posisiOpt.map(PosisiArmada::getLatitude).orElse(null),
-                posisiOpt.map(PosisiArmada::getLongitude).orElse(null),
-                posisiOpt.map(PosisiArmada::getKecepatanKmh).orElse(0.0),
-                posisiOpt.map(PosisiArmada::getWaktuCatat).orElse(null)
-        );
+        return buildMonitoringResponse(armada, akun.getNama(), kapOpt.orElse(null));
     }
 
     @Transactional
@@ -72,74 +76,65 @@ public class SupirService {
             throw new IllegalArgumentException("Koordinat latitude dan longitude wajib diisi.");
         }
 
-        Akun supir = getAkunSupir(emailSupir);
-        Armada armada = getArmadaMilikSupir(supir.getIdAkun());
+        Akun akun = getAkunSupir(emailSupir);
+        Supir supir = getProfilSupir(akun);
+        Armada armada = getArmadaMilikSupir(supir.getIdSupir());
 
-        // Validasi dan perbarui jumlah penumpang jika dikirim
+        int jumlahPenumpang = 0;
         if (req.getJumlahPenumpang() != null) {
             if (req.getJumlahPenumpang() < 0) {
                 throw new IllegalArgumentException("Jumlah penumpang tidak boleh kurang dari 0.");
             }
-            if (req.getJumlahPenumpang() > armada.getKapasitasMaksimal()) {
+            if (req.getJumlahPenumpang() > armada.getKapasitasMaks()) {
                 throw new IllegalArgumentException(
                         "Jumlah penumpang melebihi kapasitas maksimal armada ("
-                        + armada.getKapasitasMaksimal() + " kursi)."
+                                + armada.getKapasitasMaks() + " kursi)."
                 );
             }
-            armada.setJumlahPenumpang(req.getJumlahPenumpang());
+            jumlahPenumpang = req.getJumlahPenumpang();
         }
 
-        // Validasi dan perbarui status GPS jika dikirim
-        if (req.getStatusGps() != null && !req.getStatusGps().isBlank()) {
-            String status = req.getStatusGps().toUpperCase();
-            if (!List.of("ONLINE", "OFFLINE").contains(status)) {
-                throw new IllegalArgumentException("statusGps harus bernilai ONLINE atau OFFLINE.");
-            }
-            armada.setStatusGps(status);
-        } else {
-            armada.setStatusGps("ONLINE");
-        }
+        BigDecimal kecepatan = (req.getKecepatanKmh() != null && req.getKecepatanKmh() >= 0)
+                ? BigDecimal.valueOf(req.getKecepatanKmh())
+                : BigDecimal.ZERO;
 
+        armada.setLatitudeTerkini(BigDecimal.valueOf(req.getLatitude()));
+        armada.setLongitudeTerkini(BigDecimal.valueOf(req.getLongitude()));
+        armada.setKecepatanKmh(kecepatan);
+        armada.setStatusOperasi("beroperasi");
+        armada.setLastUpdated(LocalDateTime.now());
         armadaRepository.save(armada);
 
-        // Simpan riwayat titik koordinat baru ke tabel posisi_armada (FR-05)
-        double kecepatan = (req.getKecepatanKmh() != null && req.getKecepatanKmh() >= 0)
-                ? req.getKecepatanKmh()
+        double persentase = (armada.getKapasitasMaks() > 0)
+                ? (jumlahPenumpang * 100.0) / armada.getKapasitasMaks()
                 : 0.0;
+        String kategori = (persentase >= 95.0) ? "Penuh"
+                : (persentase >= 70.0) ? "Padat"
+                : (persentase >= 30.0) ? "Sedang" : "Sepi";
 
-        PosisiArmada posisiBaru = new PosisiArmada();
-        posisiBaru.setArmada(armada);
-        posisiBaru.setLatitude(req.getLatitude());
-        posisiBaru.setLongitude(req.getLongitude());
-        posisiBaru.setKecepatanKmh(kecepatan);
-        posisiBaru.setWaktuCatat(LocalDateTime.now());
-        posisiArmadaRepository.save(posisiBaru);
+        StatusKapasitas sk = new StatusKapasitas();
+        sk.setIdArmada(armada.getIdArmada());
+        sk.setJumlahPenumpang(jumlahPenumpang);
+        sk.setPersentaseKepadatan(BigDecimal.valueOf(persentase).setScale(2, RoundingMode.HALF_UP));
+        sk.setKategoriKepadatan(kategori);
+        sk.setWaktuUpdate(LocalDateTime.now());
+        statusKapasitasRepository.save(sk);
 
-        ArmadaMonitoringResponse response = buildMonitoringResponse(
-                armada,
-                posisiBaru.getLatitude(),
-                posisiBaru.getLongitude(),
-                posisiBaru.getKecepatanKmh(),
-                posisiBaru.getWaktuCatat()
-        );
-
-        // Siarkan posisi & kepadatan terbaru secara real-time via WebSocket (FR-05 & FR-08)
+        ArmadaMonitoringResponse response = buildMonitoringResponse(armada, akun.getNama(), sk);
         messagingTemplate.convertAndSend("/topic/armada", response);
-
         return response;
     }
 
     @Transactional
     public List<NotifikasiResponse> getNotifikasiSupir(String emailSupir) {
-        Akun supir = getAkunSupir(emailSupir);
-        List<Notifikasi> daftarNotif = notifikasiRepository.findBySupirIdAkunOrderByCreatedAtDesc(supir.getIdAkun());
+        Akun akun = getAkunSupir(emailSupir);
+        Supir supir = getProfilSupir(akun);
+        List<Notifikasi> daftarNotif = notifikasiRepository.findByIdSupirOrderByWaktuKirimDesc(supir.getIdSupir());
 
-        // Proses antrean offline (BR-09): ubah semua status PENDING menjadi TERKIRIM saat supir terhubung
-        LocalDateTime sekarang = LocalDateTime.now();
         for (Notifikasi n : daftarNotif) {
-            if ("PENDING".equals(n.getStatusKirim())) {
-                n.setStatusKirim("TERKIRIM");
-                n.setSentAt(sekarang);
+            if ("pending".equalsIgnoreCase(n.getStatusPengiriman())) {
+                n.setStatusPengiriman("terkirim");
+                n.setWaktuKirim(LocalDateTime.now());
                 notifikasiRepository.save(n);
             }
         }
@@ -149,59 +144,60 @@ public class SupirService {
 
     @Transactional
     public NotifikasiResponse tandaiSudahDibaca(String emailSupir, Integer idNotifikasi) {
-        Akun supir = getAkunSupir(emailSupir);
+        Akun akun = getAkunSupir(emailSupir);
+        Supir supir = getProfilSupir(akun);
         Notifikasi notif = notifikasiRepository.findById(idNotifikasi)
                 .orElseThrow(() -> new IllegalArgumentException("Notifikasi tidak ditemukan."));
 
-        if (!notif.getSupir().getIdAkun().equals(supir.getIdAkun())) {
+        if (notif.getIdSupir() == null || !notif.getIdSupir().equals(supir.getIdSupir())) {
             throw new IllegalArgumentException("Anda tidak memiliki akses ke notifikasi ini.");
         }
 
-        notif.setStatusKirim("DIBACA");
-        if (notif.getSentAt() == null) {
-            notif.setSentAt(LocalDateTime.now());
-        }
-
+        notif.setStatusPengiriman("dibaca");
         return mapToNotifResponse(notifikasiRepository.save(notif));
     }
 
-    private ArmadaMonitoringResponse buildMonitoringResponse(Armada a, Double lat, Double lng,
-                                                             Double kec, LocalDateTime waktu) {
-        int kapasitas = a.getKapasitasMaksimal();
-        int penumpang = (a.getJumlahPenumpang() != null) ? a.getJumlahPenumpang() : 0;
-        double rasio = (double) penumpang / kapasitas;
+    private ArmadaMonitoringResponse buildMonitoringResponse(Armada a, String namaSupir, StatusKapasitas sk) {
+        Trayek trayek = trayekRepository.findById(a.getIdTrayek()).orElse(null);
+        String kodeTrayek = (trayek != null) ? trayek.getKodeTrayek() : "-";
+        String namaTrayek = (trayek != null) ? trayek.getNamaTrayek() : "-";
 
-        String statusKepadatan = (penumpang >= kapasitas) ? "PENUH"
-                : (rasio >= 0.75) ? "PADAT" : "TERSEDIA";
+        int penumpang = (sk != null) ? sk.getJumlahPenumpang() : 0;
+        String kategori = (sk != null) ? sk.getKategoriKepadatan().toUpperCase() : "SEPI";
+        Double lat = (a.getLatitudeTerkini() != null) ? a.getLatitudeTerkini().doubleValue() : null;
+        Double lng = (a.getLongitudeTerkini() != null) ? a.getLongitudeTerkini().doubleValue() : null;
+        Double kec = (a.getKecepatanKmh() != null) ? a.getKecepatanKmh().doubleValue() : 0.0;
 
         return new ArmadaMonitoringResponse(
                 a.getIdArmada(),
                 a.getKodeArmada(),
-                a.getPlatNomor(),
-                a.getTrayek().getKodeTrayek(),
-                a.getTrayek().getNamaTrayek(),
-                a.getSupir().getNama(),
-                kapasitas,
+                a.getNomorPolisi(),
+                kodeTrayek,
+                namaTrayek,
+                namaSupir,
+                a.getKapasitasMaks(),
                 penumpang,
-                statusKepadatan,
-                a.getStatusGps(),
+                kategori,
+                a.getStatusOperasi(),
                 lat,
                 lng,
                 kec,
-                waktu
+                a.getLastUpdated()
         );
     }
 
     private NotifikasiResponse mapToNotifResponse(Notifikasi n) {
-        String kodeTrayek = (n.getTrayek() != null) ? n.getTrayek().getKodeTrayek() : "-";
+        String kodeTrayek = (n.getIdTrayek() != null)
+                ? trayekRepository.findById(n.getIdTrayek()).map(Trayek::getKodeTrayek).orElse("-")
+                : "-";
         return new NotifikasiResponse(
                 n.getIdNotifikasi(),
                 kodeTrayek,
-                n.getJudul(),
+                n.getJudulNotifikasi(),
                 n.getPesan(),
-                n.getStatusKirim(),
-                n.getCreatedAt(),
-                n.getSentAt()
+                n.getStatusPengiriman(),
+                n.getWaktuKirim(),
+                n.getWaktuKirim()
         );
     }
 }

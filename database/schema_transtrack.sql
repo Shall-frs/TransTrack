@@ -172,6 +172,25 @@ CREATE TABLE password_reset_otp (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Tabel ke-15: Revokasi JWT & manajemen sesi aktif di server
+CREATE TABLE IF NOT EXISTS sesi_login (
+    id_sesi         SERIAL PRIMARY KEY,
+    id_akun         INTEGER NOT NULL REFERENCES akun(id_akun) ON DELETE CASCADE,
+    token_jwt       TEXT NOT NULL UNIQUE,
+    status_sesi     VARCHAR(20) NOT NULL DEFAULT 'aktif'
+                    CHECK (status_sesi IN ('aktif', 'logout', 'kadaluarsa')),
+    waktu_login     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    waktu_expired   TIMESTAMP NOT NULL,
+    waktu_logout    TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sesi_login_id_akun
+    ON sesi_login(id_akun);
+
+CREATE INDEX IF NOT EXISTS idx_sesi_login_token_aktif
+    ON sesi_login(token_jwt)
+    WHERE status_sesi = 'aktif';
+
 -- Indeks untuk optimasi query pelacakan & autentikasi
 CREATE INDEX idx_akun_email ON akun(email);
 CREATE INDEX idx_akun_no_hp ON akun(no_hp);

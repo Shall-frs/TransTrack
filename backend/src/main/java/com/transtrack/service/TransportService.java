@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,46 +19,53 @@ public class TransportService {
     private final TrayekRepository trayekRepository;
     private final HalteRepository halteRepository;
     private final RuteRepository ruteRepository;
-    private final RuteHalteRepository ruteHalteRepository;
-    private final TarifRepository tarifRepository;
+    private final TarifTransportasiRepository tarifTransportasiRepository;
     private final ArmadaRepository armadaRepository;
-    private final PosisiArmadaRepository posisiArmadaRepository;
+    private final StatusKapasitasRepository statusKapasitasRepository;
+    private final SupirRepository supirRepository;
+    private final AkunRepository akunRepository;
 
     public TransportService(TrayekRepository trayekRepository,
                             HalteRepository halteRepository,
                             RuteRepository ruteRepository,
-                            RuteHalteRepository ruteHalteRepository,
-                            TarifRepository tarifRepository,
+                            TarifTransportasiRepository tarifTransportasiRepository,
                             ArmadaRepository armadaRepository,
-                            PosisiArmadaRepository posisiArmadaRepository) {
+                            StatusKapasitasRepository statusKapasitasRepository,
+                            SupirRepository supirRepository,
+                            AkunRepository akunRepository) {
         this.trayekRepository = trayekRepository;
         this.halteRepository = halteRepository;
         this.ruteRepository = ruteRepository;
-        this.ruteHalteRepository = ruteHalteRepository;
-        this.tarifRepository = tarifRepository;
+        this.tarifTransportasiRepository = tarifTransportasiRepository;
         this.armadaRepository = armadaRepository;
-        this.posisiArmadaRepository = posisiArmadaRepository;
+        this.statusKapasitasRepository = statusKapasitasRepository;
+        this.supirRepository = supirRepository;
+        this.akunRepository = akunRepository;
     }
 
     @Transactional(readOnly = true)
     public List<TrayekResponse> getDaftarTrayekAktif() {
-        List<Trayek> daftarTrayek = trayekRepository.findByIsAktifTrue();
+        List<Trayek> daftarTrayek = trayekRepository.findByStatusAktifTrue();
         List<TrayekResponse> hasil = new ArrayList<>();
 
         for (Trayek t : daftarTrayek) {
             List<TrayekResponse.TarifItem> daftarTarif = new ArrayList<>();
-            for (Tarif tr : tarifRepository.findByTrayekIdTrayek(t.getIdTrayek())) {
+            for (TarifTransportasi tr : tarifTransportasiRepository.findByIdTrayek(t.getIdTrayek())) {
                 daftarTarif.add(new TrayekResponse.TarifItem(
                         tr.getKategoriPenumpang(),
-                        tr.getNominal()
+                        tr.getNominalTarif().intValue()
                 ));
             }
+            List<Rute> rutes = ruteRepository.findByIdTrayek(t.getIdTrayek());
+            String titikAwal = rutes.isEmpty() ? "-" : rutes.get(0).getNamaRute();
+            String titikAkhir = t.getNamaTrayek();
+
             hasil.add(new TrayekResponse(
                     t.getIdTrayek(),
                     t.getKodeTrayek(),
                     t.getNamaTrayek(),
-                    t.getTitikAwal(),
-                    t.getTitikAkhir(),
+                    titikAwal,
+                    titikAkhir,
                     daftarTarif
             ));
         }
@@ -66,43 +74,51 @@ public class TransportService {
 
     @Transactional(readOnly = true)
     public List<Halte> cariHalte(String keyword) {
+        List<Halte> semua = halteRepository.findAll();
         if (keyword == null || keyword.isBlank()) {
-            return halteRepository.findAll();
+            return semua;
         }
-        return halteRepository.findByNamaHalteContainingIgnoreCaseOrAlamatContainingIgnoreCase(keyword, keyword);
+        String kw = keyword.toLowerCase();
+        return semua.stream()
+                .filter(h -> h.getNamaHalte() != null && h.getNamaHalte().toLowerCase().contains(kw))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<RuteResponse> getRekomendasiRuteTercepat(Integer idTrayek) {
         List<Rute> daftarRute = (idTrayek != null)
-                ? ruteRepository.findByTrayekIdTrayekOrderByEstimasiWaktuMenitAsc(idTrayek)
-                : ruteRepository.findAllByOrderByEstimasiWaktuMenitAsc();
+                ? ruteRepository.findByIdTrayek(idTrayek)
+                : ruteRepository.findAll();
+
+        daftarRute = daftarRute.stream()
+                .sorted(Comparator.comparing(Rute::getEstimasiWaktuMenit))
+                .toList();
 
         List<RuteResponse> hasil = new ArrayList<>();
         for (Rute r : daftarRute) {
-            if (!Boolean.TRUE.equals(r.getTrayek().getIsAktif())) {
+            Trayek t = trayekRepository.findById(r.getIdTrayek()).orElse(null);
+            if (t == null || !Boolean.TRUE.equals(t.getStatusAktif())) {
                 continue;
             }
 
             List<RuteResponse.HalteUrutanItem> urutanHalte = new ArrayList<>();
-            for (RuteHalte rh : ruteHalteRepository.findByRuteIdRuteOrderByUrutanHalteAsc(r.getIdRute())) {
-                Halte h = rh.getHalte();
+            for (Halte h : halteRepository.findByIdRuteOrderByUrutanHalteAsc(r.getIdRute())) {
                 urutanHalte.add(new RuteResponse.HalteUrutanItem(
-                        rh.getUrutanHalte(),
+                        h.getUrutanHalte(),
                         h.getIdHalte(),
                         h.getNamaHalte(),
-                        h.getLatitude(),
-                        h.getLongitude()
+                        h.getLatitude().doubleValue(),
+                        h.getLongitude().doubleValue()
                 ));
             }
 
             hasil.add(new RuteResponse(
                     r.getIdRute(),
                     r.getNamaRute(),
-                    r.getTrayek().getKodeTrayek(),
-                    r.getTrayek().getNamaTrayek(),
+                    t.getKodeTrayek(),
+                    t.getNamaTrayek(),
                     r.getEstimasiWaktuMenit(),
-                    r.getJarakKm(),
+                    r.getJarakKm().doubleValue(),
                     urutanHalte
             ));
         }
@@ -111,48 +127,48 @@ public class TransportService {
 
     @Transactional(readOnly = true)
     public List<ArmadaMonitoringResponse> getMonitoringSemuaArmada() {
-        List<Armada> daftarArmada = armadaRepository.findByTrayekIsAktifTrue();
+        List<Armada> daftarArmada = armadaRepository.findAll();
         List<ArmadaMonitoringResponse> hasil = new ArrayList<>();
 
         for (Armada a : daftarArmada) {
-            int kapasitas = a.getKapasitasMaksimal();
-            int penumpang = (a.getJumlahPenumpang() != null) ? a.getJumlahPenumpang() : 0;
-            double rasio = (double) penumpang / kapasitas;
-
-            String statusKepadatan;
-            if (penumpang >= kapasitas) {
-                statusKepadatan = "PENUH";
-            } else if (rasio >= 0.75) {
-                statusKepadatan = "PADAT";
-            } else {
-                statusKepadatan = "TERSEDIA";
+            Trayek t = trayekRepository.findById(a.getIdTrayek()).orElse(null);
+            if (t == null || !Boolean.TRUE.equals(t.getStatusAktif())) {
+                continue;
             }
 
-            Optional<PosisiArmada> posisiOpt = posisiArmadaRepository
-                    .findTopByArmadaIdArmadaOrderByWaktuCatatDesc(a.getIdArmada());
+            Optional<StatusKapasitas> kapOpt = statusKapasitasRepository
+                    .findTopByIdArmadaOrderByWaktuUpdateDesc(a.getIdArmada());
 
-            Double lat = posisiOpt.map(PosisiArmada::getLatitude).orElse(null);
-            Double lng = posisiOpt.map(PosisiArmada::getLongitude).orElse(null);
-            Double kec = posisiOpt.map(PosisiArmada::getKecepatanKmh).orElse(0.0);
-            var waktu = posisiOpt.map(PosisiArmada::getWaktuCatat).orElse(null);
+            int penumpang = kapOpt.map(StatusKapasitas::getJumlahPenumpang).orElse(0);
+            String kategori = kapOpt.map(s -> s.getKategoriKepadatan().toUpperCase()).orElse("SEPI");
 
-            String namaSupir = (a.getSupir() != null) ? a.getSupir().getNama() : "Belum Ditugaskan";
+            String namaSupir = "Belum Ditugaskan";
+            if (a.getIdSupir() != null) {
+                namaSupir = supirRepository.findById(a.getIdSupir())
+                        .flatMap(s -> akunRepository.findById(s.getIdAkun()))
+                        .map(Akun::getNama)
+                        .orElse("Supir #" + a.getIdSupir());
+            }
+
+            Double lat = (a.getLatitudeTerkini() != null) ? a.getLatitudeTerkini().doubleValue() : null;
+            Double lng = (a.getLongitudeTerkini() != null) ? a.getLongitudeTerkini().doubleValue() : null;
+            Double kec = (a.getKecepatanKmh() != null) ? a.getKecepatanKmh().doubleValue() : 0.0;
 
             hasil.add(new ArmadaMonitoringResponse(
                     a.getIdArmada(),
                     a.getKodeArmada(),
-                    a.getPlatNomor(),
-                    a.getTrayek().getKodeTrayek(),
-                    a.getTrayek().getNamaTrayek(),
+                    a.getNomorPolisi(),
+                    t.getKodeTrayek(),
+                    t.getNamaTrayek(),
                     namaSupir,
-                    kapasitas,
+                    a.getKapasitasMaks(),
                     penumpang,
-                    statusKepadatan,
-                    a.getStatusGps(),
+                    kategori,
+                    a.getStatusOperasi(),
                     lat,
                     lng,
                     kec,
-                    waktu
+                    a.getLastUpdated()
             ));
         }
         return hasil;

@@ -7,6 +7,8 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,9 +18,10 @@ import java.util.Optional;
 public class AdminService {
 
     private final TrayekRepository trayekRepository;
-    private final TarifRepository tarifRepository;
+    private final TarifTransportasiRepository tarifTransportasiRepository;
     private final ArmadaRepository armadaRepository;
-    private final PosisiArmadaRepository posisiArmadaRepository;
+    private final StatusKapasitasRepository statusKapasitasRepository;
+    private final SupirRepository supirRepository;
     private final AkunRepository akunRepository;
     private final LaporanRepository laporanRepository;
     private final NotifikasiRepository notifikasiRepository;
@@ -26,26 +29,26 @@ public class AdminService {
     private final SimpMessagingTemplate messagingTemplate;
 
     public AdminService(TrayekRepository trayekRepository,
-                        TarifRepository tarifRepository,
+                        TarifTransportasiRepository tarifTransportasiRepository,
                         ArmadaRepository armadaRepository,
-                        PosisiArmadaRepository posisiArmadaRepository,
+                        StatusKapasitasRepository statusKapasitasRepository,
+                        SupirRepository supirRepository,
                         AkunRepository akunRepository,
                         LaporanRepository laporanRepository,
                         NotifikasiRepository notifikasiRepository,
                         LaporanService laporanService,
                         SimpMessagingTemplate messagingTemplate) {
         this.trayekRepository = trayekRepository;
-        this.tarifRepository = tarifRepository;
+        this.tarifTransportasiRepository = tarifTransportasiRepository;
         this.armadaRepository = armadaRepository;
-        this.posisiArmadaRepository = posisiArmadaRepository;
+        this.statusKapasitasRepository = statusKapasitasRepository;
+        this.supirRepository = supirRepository;
         this.akunRepository = akunRepository;
         this.laporanRepository = laporanRepository;
         this.notifikasiRepository = notifikasiRepository;
         this.laporanService = laporanService;
         this.messagingTemplate = messagingTemplate;
     }
-
-    // ==================== FR-07: MANAJEMEN TRAYEK ====================
 
     @Transactional(readOnly = true)
     public List<Trayek> getSemuaTrayek() {
@@ -54,21 +57,19 @@ public class AdminService {
 
     @Transactional
     public Trayek tambahTrayek(TrayekRequest req) {
-        if (req.getKodeTrayek() == null || req.getNamaTrayek() == null
-                || req.getTitikAwal() == null || req.getTitikAkhir() == null) {
-            throw new IllegalArgumentException("Kode trayek, nama trayek, titik awal, dan titik akhir wajib diisi.");
+        if (req.getKodeTrayek() == null || req.getNamaTrayek() == null) {
+            throw new IllegalArgumentException("Kode trayek dan nama trayek wajib diisi.");
         }
-        if (trayekRepository.existsByKodeTrayek(req.getKodeTrayek().toUpperCase())) {
+        String kode = req.getKodeTrayek().toUpperCase();
+        boolean exists = trayekRepository.findAll().stream().anyMatch(t -> kode.equalsIgnoreCase(t.getKodeTrayek()));
+        if (exists) {
             throw new IllegalArgumentException("Kode trayek sudah digunakan.");
         }
 
         Trayek trayek = new Trayek();
-        trayek.setKodeTrayek(req.getKodeTrayek().toUpperCase());
+        trayek.setKodeTrayek(kode);
         trayek.setNamaTrayek(req.getNamaTrayek());
-        trayek.setTitikAwal(req.getTitikAwal());
-        trayek.setTitikAkhir(req.getTitikAkhir());
-        trayek.setIsAktif(req.getIsAktif() != null ? req.getIsAktif() : true);
-
+        trayek.setStatusAktif(req.getIsAktif() != null ? req.getIsAktif() : true);
         return trayekRepository.save(trayek);
     }
 
@@ -80,32 +81,22 @@ public class AdminService {
         if (req.getNamaTrayek() != null && !req.getNamaTrayek().isBlank()) {
             trayek.setNamaTrayek(req.getNamaTrayek());
         }
-        if (req.getTitikAwal() != null && !req.getTitikAwal().isBlank()) {
-            trayek.setTitikAwal(req.getTitikAwal());
-        }
-        if (req.getTitikAkhir() != null && !req.getTitikAkhir().isBlank()) {
-            trayek.setTitikAkhir(req.getTitikAkhir());
-        }
         if (req.getIsAktif() != null) {
-            trayek.setIsAktif(req.getIsAktif());
+            trayek.setStatusAktif(req.getIsAktif());
         }
 
         Trayek tersimpan = trayekRepository.save(trayek);
-
-        String statusTeks = Boolean.TRUE.equals(tersimpan.getIsAktif()) ? "AKTIF" : "NONAKTIF";
+        String statusTeks = Boolean.TRUE.equals(tersimpan.getStatusAktif()) ? "AKTIF" : "NONAKTIF";
         buatNotifikasiUntukSupirTrayek(
                 tersimpan,
                 "Pembaruan Trayek " + tersimpan.getKodeTrayek(),
                 "Informasi trayek " + tersimpan.getNamaTrayek() + " diperbarui (Status: " + statusTeks + ")."
         );
-
         return tersimpan;
     }
 
-    // ==================== FR-07: MANAJEMEN TARIF ====================
-
     @Transactional
-    public Tarif simpanAtauUpdateTarif(TarifRequest req) {
+    public TarifTransportasi simpanAtauUpdateTarif(TarifRequest req) {
         if (req.getIdTrayek() == null || req.getNominal() == null) {
             throw new IllegalArgumentException("idTrayek dan nominal tarif wajib diisi.");
         }
@@ -116,19 +107,30 @@ public class AdminService {
         Trayek trayek = trayekRepository.findById(req.getIdTrayek())
                 .orElseThrow(() -> new IllegalArgumentException("Trayek tidak ditemukan."));
 
-        String kategori = (req.getKategoriPenumpang() == null || req.getKategoriPenumpang().isBlank())
-                ? "UMUM"
-                : req.getKategoriPenumpang().toUpperCase();
+        String rawKategori = (req.getKategoriPenumpang() == null || req.getKategoriPenumpang().isBlank())
+        ? "UMUM"
+        : req.getKategoriPenumpang().trim().toUpperCase();
 
-        Tarif tarif = tarifRepository.findByTrayekIdTrayekAndKategoriPenumpang(trayek.getIdTrayek(), kategori)
-                .orElse(new Tarif());
+        String kategori = switch (rawKategori) {
+         case "PELAJAR", "MAHASISWA", "PELAJAR/MAHASISWA" -> "Pelajar/Mahasiswa";
+         case "LANSIA", "DISABILITAS", "LANSIA/DISABILITAS" -> "Lansia/Disabilitas";
+         default -> "Umum";
+        };
 
-        tarif.setTrayek(trayek);
+        TarifTransportasi tarif = tarifTransportasiRepository.findByIdTrayek(trayek.getIdTrayek()).stream()
+                .filter(tr -> kategori.equalsIgnoreCase(tr.getKategoriPenumpang()))
+                .findFirst()
+                .orElse(new TarifTransportasi());
+
+        tarif.setIdTrayek(trayek.getIdTrayek());
         tarif.setKategoriPenumpang(kategori);
-        tarif.setNominal(req.getNominal());
-        tarif.setUpdatedAt(LocalDateTime.now());
+        tarif.setNominalTarif(BigDecimal.valueOf(req.getNominal()));
+        if (tarif.getBerlakuSejak() == null) {
+            tarif.setBerlakuSejak(LocalDate.now());
+        }
+        tarif.setStatusTarif("aktif");
 
-        Tarif tersimpan = tarifRepository.save(tarif);
+        TarifTransportasi tersimpan = tarifTransportasiRepository.save(tarif);
 
         buatNotifikasiUntukSupirTrayek(
                 trayek,
@@ -136,48 +138,43 @@ public class AdminService {
                 "Tarif kategori " + kategori + " untuk " + trayek.getNamaTrayek()
                         + " kini menjadi Rp " + req.getNominal() + "."
         );
-
         return tersimpan;
     }
 
     private void buatNotifikasiUntukSupirTrayek(Trayek trayek, String judul, String pesan) {
-        List<Armada> armadaTrayek = armadaRepository.findByTrayekIdTrayek(trayek.getIdTrayek());
+        List<Armada> armadaTrayek = armadaRepository.findByIdTrayek(trayek.getIdTrayek());
         for (Armada a : armadaTrayek) {
-            Akun supir = a.getSupir();
-            if (supir != null) {
-                Notifikasi notif = new Notifikasi();
-                notif.setSupir(supir);
-                notif.setTrayek(trayek);
-                notif.setJudul(judul);
-                notif.setPesan(pesan);
+            if (a.getIdSupir() != null) {
+                Supir supir = supirRepository.findById(a.getIdSupir()).orElse(null);
+                Akun akunSupir = (supir != null) ? akunRepository.findById(supir.getIdAkun()).orElse(null) : null;
 
-                // Jika supir sedang ONLINE, langsung kirim via WebSocket; jika OFFLINE, antrekan sebagai PENDING (BR-09)
-                if (Boolean.TRUE.equals(supir.getStatusOnline())) {
-                    notif.setStatusKirim("TERKIRIM");
-                    notif.setSentAt(LocalDateTime.now());
-                } else {
-                    notif.setStatusKirim("PENDING");
-                }
+                Notifikasi notif = new Notifikasi();
+                notif.setIdSupir(a.getIdSupir());
+                notif.setIdTrayek(trayek.getIdTrayek());
+                notif.setJudulNotifikasi(judul);
+                notif.setPesan(pesan);
+                notif.setJenisPerubahan("perubahan_trayek_tarif");
+
+                boolean online = akunSupir != null && Boolean.TRUE.equals(akunSupir.getStatusOnline());
+                notif.setStatusPengiriman(online ? "terkirim" : "pending");
+                notif.setWaktuKirim(LocalDateTime.now());
 
                 Notifikasi tersimpan = notifikasiRepository.save(notif);
-
-                if ("TERKIRIM".equals(tersimpan.getStatusKirim())) {
+                if (online && akunSupir != null) {
                     NotifikasiResponse dto = new NotifikasiResponse(
                             tersimpan.getIdNotifikasi(),
                             trayek.getKodeTrayek(),
-                            tersimpan.getJudul(),
+                            tersimpan.getJudulNotifikasi(),
                             tersimpan.getPesan(),
-                            tersimpan.getStatusKirim(),
-                            tersimpan.getCreatedAt(),
-                            tersimpan.getSentAt()
+                            tersimpan.getStatusPengiriman(),
+                            tersimpan.getWaktuKirim(),
+                            tersimpan.getWaktuKirim()
                     );
-                    messagingTemplate.convertAndSend("/topic/notifikasi/" + supir.getIdAkun(), dto);
+                    messagingTemplate.convertAndSend("/topic/notifikasi/" + akunSupir.getIdAkun(), dto);
                 }
             }
         }
     }
-
-    // ==================== FR-08: MONITORING & KELOLA ARMADA ====================
 
     @Transactional(readOnly = true)
     public List<ArmadaMonitoringResponse> getSemuaArmadaAdmin() {
@@ -185,31 +182,33 @@ public class AdminService {
         List<ArmadaMonitoringResponse> hasil = new ArrayList<>();
 
         for (Armada a : semuaArmada) {
-            int kapasitas = a.getKapasitasMaksimal();
-            int penumpang = (a.getJumlahPenumpang() != null) ? a.getJumlahPenumpang() : 0;
-            double rasio = (double) penumpang / kapasitas;
+            Trayek t = trayekRepository.findById(a.getIdTrayek()).orElse(null);
+            Optional<StatusKapasitas> kapOpt = statusKapasitasRepository
+                    .findTopByIdArmadaOrderByWaktuUpdateDesc(a.getIdArmada());
 
-            String statusKepadatan = (penumpang >= kapasitas) ? "PENUH"
-                    : (rasio >= 0.75) ? "PADAT" : "TERSEDIA";
-
-            Optional<PosisiArmada> posisiOpt = posisiArmadaRepository
-                    .findTopByArmadaIdArmadaOrderByWaktuCatatDesc(a.getIdArmada());
+            String namaSupir = "Belum Ditugaskan";
+            if (a.getIdSupir() != null) {
+                namaSupir = supirRepository.findById(a.getIdSupir())
+                        .flatMap(s -> akunRepository.findById(s.getIdAkun()))
+                        .map(Akun::getNama)
+                        .orElse("Supir #" + a.getIdSupir());
+            }
 
             hasil.add(new ArmadaMonitoringResponse(
                     a.getIdArmada(),
                     a.getKodeArmada(),
-                    a.getPlatNomor(),
-                    a.getTrayek().getKodeTrayek(),
-                    a.getTrayek().getNamaTrayek(),
-                    (a.getSupir() != null) ? a.getSupir().getNama() : "Belum Ditugaskan",
-                    kapasitas,
-                    penumpang,
-                    statusKepadatan,
-                    a.getStatusGps(),
-                    posisiOpt.map(PosisiArmada::getLatitude).orElse(null),
-                    posisiOpt.map(PosisiArmada::getLongitude).orElse(null),
-                    posisiOpt.map(PosisiArmada::getKecepatanKmh).orElse(0.0),
-                    posisiOpt.map(PosisiArmada::getWaktuCatat).orElse(null)
+                    a.getNomorPolisi(),
+                    t != null ? t.getKodeTrayek() : "-",
+                    t != null ? t.getNamaTrayek() : "-",
+                    namaSupir,
+                    a.getKapasitasMaks(),
+                    kapOpt.map(StatusKapasitas::getJumlahPenumpang).orElse(0),
+                    kapOpt.map(s -> s.getKategoriKepadatan().toUpperCase()).orElse("SEPI"),
+                    a.getStatusOperasi(),
+                    a.getLatitudeTerkini() != null ? a.getLatitudeTerkini().doubleValue() : null,
+                    a.getLongitudeTerkini() != null ? a.getLongitudeTerkini().doubleValue() : null,
+                    a.getKecepatanKmh() != null ? a.getKecepatanKmh().doubleValue() : 0.0,
+                    a.getLastUpdated()
             ));
         }
         return hasil;
@@ -230,34 +229,36 @@ public class AdminService {
 
         Armada armada = new Armada();
         armada.setKodeArmada(req.getKodeArmada().toUpperCase());
-        armada.setPlatNomor(req.getPlatNomor().toUpperCase());
-        armada.setTrayek(trayek);
-        armada.setKapasitasMaksimal(req.getKapasitasMaksimal());
-        armada.setJumlahPenumpang(0);
-        armada.setStatusGps("OFFLINE");
+        armada.setNomorPolisi(req.getPlatNomor().toUpperCase());
+        armada.setIdTrayek(trayek.getIdTrayek());
+        armada.setJenisKendaraan("Bus Kota");
+        armada.setKapasitasMaks(req.getKapasitasMaksimal());
+        armada.setStatusOperasi("beroperasi");
+        armada.setLastUpdated(LocalDateTime.now());
 
         if (req.getIdSupir() != null) {
-            Akun supir = akunRepository.findById(req.getIdSupir())
+            Akun akunSupir = akunRepository.findById(req.getIdSupir())
                     .orElseThrow(() -> new IllegalArgumentException("Akun supir tidak ditemukan."));
-
-            if (!"SUPIR".equals(supir.getRole())) {
+            if (!"SUPIR".equalsIgnoreCase(akunSupir.getRole())) {
                 throw new IllegalArgumentException("Akun yang dipilih bukan memiliki role SUPIR.");
             }
-            if (armadaRepository.existsBySupirIdAkun(supir.getIdAkun())) {
+            Supir supir = supirRepository.findByIdAkun(akunSupir.getIdAkun())
+                    .orElseThrow(() -> new IllegalArgumentException("Profil supir tidak ditemukan."));
+            boolean sudahDitugaskan = armadaRepository.findAll().stream()
+                    .anyMatch(a -> supir.getIdSupir().equals(a.getIdSupir()));
+            if (sudahDitugaskan) {
                 throw new IllegalArgumentException("Supir tersebut sudah ditugaskan pada armada lain (BR-03).");
             }
-            armada.setSupir(supir);
+            armada.setIdSupir(supir.getIdSupir());
         }
 
         return armadaRepository.save(armada);
     }
 
-    // ==================== FR-09: TINDAK LANJUT LAPORAN (STATE MACHINE) ====================
-
     @Transactional(readOnly = true)
     public List<LaporanResponse> getSemuaLaporan() {
-        return laporanRepository.findAllByOrderByCreatedAtDesc()
-                .stream()
+        return laporanRepository.findAll().stream()
+                .sorted((a, b) -> b.getWaktuLapor().compareTo(a.getWaktuLapor()))
                 .map(laporanService::mapToResponse)
                 .toList();
     }
@@ -271,21 +272,19 @@ public class AdminService {
         Laporan laporan = laporanRepository.findById(idLaporan)
                 .orElseThrow(() -> new IllegalArgumentException("Laporan dengan ID tersebut tidak ditemukan."));
 
-        String statusSaatIni = laporan.getStatusLaporan();
-        String statusTujuan = req.getStatusBaru().toUpperCase();
+        String statusSaatIni = laporan.getStatusLaporan().toLowerCase();
+        String statusTujuan = req.getStatusBaru().toLowerCase();
 
         boolean transisiValid = switch (statusSaatIni) {
-            case "PENDING" -> statusTujuan.equals("UNDER_REVIEW");
-            case "UNDER_REVIEW" -> statusTujuan.equals("DITINDAKLANJUTI") || statusTujuan.equals("CLOSED");
-            case "DITINDAKLANJUTI" -> statusTujuan.equals("CLOSED");
-            case "CLOSED" -> false;
+            case "menunggu" -> statusTujuan.equals("diproses") || statusTujuan.equals("ditolak");
+            case "diproses" -> statusTujuan.equals("selesai") || statusTujuan.equals("ditolak");
+            case "selesai", "ditolak" -> false;
             default -> false;
         };
 
         if (!transisiValid) {
             throw new IllegalArgumentException(
-                    "Transisi status tidak valid dari '" + statusSaatIni + "' ke '" + statusTujuan + "'. "
-                    + "Ikuti urutan State Machine: PENDING -> UNDER_REVIEW -> DITINDAKLANJUTI -> CLOSED."
+                    "Transisi status tidak valid dari '" + statusSaatIni + "' ke '" + statusTujuan + "'."
             );
         }
 
@@ -293,7 +292,6 @@ public class AdminService {
         if (req.getCatatanAdmin() != null && !req.getCatatanAdmin().isBlank()) {
             laporan.setCatatanAdmin(req.getCatatanAdmin());
         }
-        laporan.setUpdatedAt(LocalDateTime.now());
 
         Laporan tersimpan = laporanRepository.save(laporan);
         return laporanService.mapToResponse(tersimpan);

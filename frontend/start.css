@@ -1,0 +1,239 @@
+
+/* Container penuh di mobile maupun PC */
+.app-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Transisi layar */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s ease;
+}
+ 
+.screen.active {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ================= HALAMAN 1: START ================= */
+.auth-root #splash-screen {
+  justify-content: center;
+  align-items: center;
+  background-color: #ffffff;
+  padding: 24px;
+  transform: translateY(0);
+}
+
+.splash-content {
+  text-align: center;
+  animation: fadeZoomIn 0.8s ease forwards;
+}
+
+.splash-logo {
+  width: clamp(150px, 18vw, 220px);
+  height: auto;
+  margin-bottom: 14px;
+}
+
+.brand-title {
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  color: #033554;
+  letter-spacing: -0.5px;
+}
+
+.brand-tagline {
+  font-size: clamp(11px, 1.3vw, 14px);
+  font-weight: 700;
+  color: #033554;
+  letter-spacing: 0.8px;
+  margin-top: 6px;
+}
+
+/* ================= HALAMAN 2: BEFORE MASUK (MOBILE FIRST) ================= */
+.auth-root #onboarding-screen {
+  justify-content: space-between;
+  background-color: #ffffff;
+}
+
+.onboarding-top {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 28px 24px;
+}
+
+.onboarding-top-inner {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-image {
+  width: 220px;
+  max-width: 72%;
+  height: auto;
+  margin-bottom: 32px;
+}
+
+.text-group {
+  width: 100%;
+  text-align: left;
+}
+
+.hero-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #033554;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+
+.hero-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: #1e4660;
+  line-height: 1.6;
+}
+
+.onboarding-bottom {
+  background: linear-gradient(180deg, #9ddaff 0%, #66c4ff 100%);
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  padding: 36px 28px 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.onboarding-actions {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Teks tambahan khusus tampilan PC disembunyikan di mobile */
+.desktop-action-title,
+.desktop-action-desc {
+  display: none;
+}
+
+.auth-root .btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.auth-root .btn-primary {
+  background-color: #ffffff;
+  color: #033554;
+  border: none;
+  box-shadow: 0 4px 12px rgba(3, 53, 84, 0.08);
+}
+
+.btn-primary:hover {
+  background-color: #f4faff;
+}
+
+.auth-root .btn-outline {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+
+.btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ================= TAMPILAN TABLET & PC (>= 768px) ================= */
+@media (min-width: 768px) {
+  #onboarding-screen {
+    flex-direction: row; /* Berubah menjadi 2 kolom berdampingan di PC */
+  }
+
+  .onboarding-top {
+    flex: 1.15;
+    padding: 48px 56px;
+    background-color: #ffffff;
+  }
+
+  .onboarding-top-inner {
+    max-width: 500px;
+    align-items: flex-start;
+  }
+
+  .hero-image {
+    width: 280px;
+    margin-bottom: 36px;
+  }
+
+  .hero-title {
+    font-size: 34px;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+  }
+
+  .onboarding-bottom {
+    flex: 0.85;
+    border-top-left-radius: 36px;
+    border-bottom-left-radius: 36px;
+    border-top-right-radius: 0;
+    align-items: center;
+    padding: 48px;
+  }
+
+  .desktop-action-title {
+    display: block;
+    font-size: 26px;
+    font-weight: 800;
+    color: #033554;
+    margin-bottom: 4px;
+  }
+
+  .desktop-action-desc {
+    display: block;
+    font-size: 14.5px;
+    color: #09456b;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+}
+
+@keyframes fadeZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
