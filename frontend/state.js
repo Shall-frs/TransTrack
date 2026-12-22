@@ -8,7 +8,23 @@ import {
 } from './data.js';
 
 function deepClone(obj) {
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(obj);
+    } catch {
+      // Fallback ke JSON clone jika ada nilai yang tidak didukung structuredClone
+    }
+  }
   return JSON.parse(JSON.stringify(obj));
+}
+
+export function escapeHtml(value = '') {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export const state = {
@@ -44,13 +60,13 @@ export const state = {
   bannerDismissed: false,
 
   // Data collections
-  corridors: deepClone(CORRIDORS),
-  fleet: deepClone(INITIAL_FLEET),
-  reports: deepClone(INITIAL_REPORTS),
-  announcements: deepClone(ADMIN_ANNOUNCEMENTS),
-  driverHistory: deepClone(DRIVER_TRIP_HISTORY),
+  corridors: deepClone(CORRIDORS || []),
+  fleet: deepClone(INITIAL_FLEET || []),
+  reports: deepClone(INITIAL_REPORTS || []),
+  announcements: deepClone(ADMIN_ANNOUNCEMENTS || []),
+  driverHistory: deepClone(DRIVER_TRIP_HISTORY || []),
   driverNotifications: [], // Diisi dari GET /api/supir/notifikasi & /topic/notifikasi/{idAkun}
-  accounts: deepClone(INITIAL_ACCOUNTS),
+  accounts: deepClone(INITIAL_ACCOUNTS || []),
 
   // Saved bookmarks
   savedRouteIds: ['R1', 'R5'],
@@ -107,21 +123,30 @@ export const state = {
 const listeners = new Set();
 
 export function subscribe(fn) {
+  if (typeof fn !== 'function') return () => {};
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
 export function notify(reason = 'state') {
-  listeners.forEach((fn) => fn(state, reason));
+  listeners.forEach((fn) => {
+    try {
+      fn(state, reason);
+    } catch (err) {
+      console.error('State listener error:', err);
+    }
+  });
 }
 
 export function formatRp(amount) {
-  return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+  const num = Number(amount);
+  return 'Rp ' + (Number.isFinite(num) ? num : 0).toLocaleString('id-ID');
 }
 
 export function formatTimer(totalSeconds) {
-  const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-  const secs = String(totalSeconds % 60).padStart(2, '0');
+  const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+  const secs = String(safe % 60).padStart(2, '0');
   return `${mins}:${secs}`;
 }
 
@@ -152,17 +177,22 @@ export function loadStateFromStorage(targetState = state) {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
 
-    if (saved.passengerProfile) Object.assign(targetState.passengerProfile, saved.passengerProfile);
-    if (saved.driverState) Object.assign(targetState.driverState, saved.driverState);
+    if (saved.passengerProfile && typeof saved.passengerProfile === 'object') {
+      Object.assign(targetState.passengerProfile, saved.passengerProfile);
+    }
+    if (saved.driverState && typeof saved.driverState === 'object') {
+      Object.assign(targetState.driverState, saved.driverState);
+    }
     if (Array.isArray(saved.savedRouteIds)) targetState.savedRouteIds = saved.savedRouteIds;
     if (Array.isArray(saved.savedStopIds)) targetState.savedStopIds = saved.savedStopIds;
-    if (Array.isArray(saved.reports)) targetState.reports = saved.reports;
-    if (Array.isArray(saved.fleet)) targetState.fleet = saved.fleet;
-    if (Array.isArray(saved.corridors)) targetState.corridors = saved.corridors;
+    if (Array.isArray(saved.reports) && saved.reports.length > 0) targetState.reports = saved.reports;
+    if (Array.isArray(saved.fleet) && saved.fleet.length > 0) targetState.fleet = saved.fleet;
+    if (Array.isArray(saved.corridors) && saved.corridors.length > 0) targetState.corridors = saved.corridors;
     if (Array.isArray(saved.driverHistory)) targetState.driverHistory = saved.driverHistory;
-    if (saved.role) targetState.role = saved.role;
-    if (saved.authRole) targetState.authRole = saved.authRole;
+    if (typeof saved.role === 'string') targetState.role = saved.role;
+    if (typeof saved.authRole === 'string') targetState.authRole = saved.authRole;
 
     // Reset ID identitas sesi agar selalu diisi dari respons login terbaru
     targetState.passengerProfile.idAkun = null;
@@ -178,5 +208,16 @@ export function loadStateFromStorage(targetState = state) {
     targetState.authStep = 'start';
   } catch (err) {
     console.warn('Gagal memuat state dari localStorage:', err);
+  }
+}
+
+export function clearLocalCache(targetState = state) {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    if (targetState) {
+      targetState.driverNotifications = [];
+    }
+  } catch (err) {
+    console.warn('Gagal menghapus cache localStorage:', err);
   }
 }
