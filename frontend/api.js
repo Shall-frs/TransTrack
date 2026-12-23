@@ -5,7 +5,7 @@
 // CATATAN: Jika ada path atau nama field DTO yang berbeda di API_CONTRACT.md lokal,
 // cukup sesuaikan objek ENDPOINTS atau fungsi normalizer di file ini saja.
 
-const DEFAULT_BASE_URL = 'http://localhost:8080';
+const DEFAULT_BASE_URL = 'https://stands-lobby-cutting-smithsonian.trycloudflare.com';
 const STORAGE_API_BASE = 'transtrack_api_base';
 const STORAGE_JWT = 'transtrack_jwt';
 
