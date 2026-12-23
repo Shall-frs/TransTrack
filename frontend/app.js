@@ -423,6 +423,53 @@ function ensureMapInitialized() {
   });
 }
 
+function syncAuthContainerClasses(authRoot) {
+  if (!authRoot) return;
+  authRoot.classList.remove(
+    'auth-stage-active',
+    'auth-step-start',
+    'auth-step-choose-role',
+    'auth-step-login',
+    'auth-step-register',
+    'auth-step-google-signin',
+    'auth-step-forgot',
+    'auth-step-otp',
+    'auth-step-updatepw'
+  );
+  if (!state.authenticated) {
+    authRoot.classList.add('auth-stage-active');
+    if (state.authStep) {
+      authRoot.classList.add(`auth-step-${state.authStep}`);
+    }
+  }
+}
+
+function decorateFloatingAuthCard(authRoot) {
+  if (state.authenticated || state.authStep !== 'start' || !authRoot) return;
+
+  const card =
+    authRoot.querySelector('.auth-floating-card, .start-card, .auth-card') ||
+    authRoot.firstElementChild;
+  if (!card) return;
+
+  card.classList.add('auth-floating-card');
+
+  const heading = card.querySelector('h1, h2');
+  if (heading && /transtrack/i.test(heading.textContent || '')) {
+    heading.classList.add('auth-brand-title');
+  }
+
+  const subtitle = card.querySelector('p');
+  if (subtitle) {
+    subtitle.classList.add('auth-brand-subtitle');
+  }
+
+  const primaryBtn = card.querySelector('button[data-action="auth-go-step"], button.btn-primary, button');
+  if (primaryBtn) {
+    primaryBtn.classList.add('auth-btn-primary');
+  }
+}
+
 function renderWorkspace() {
   const authRoot = document.getElementById('auth-root');
   const appShell = document.getElementById('app');
@@ -430,7 +477,9 @@ function renderWorkspace() {
   if (!state.authenticated) {
     authRoot.classList.remove('hidden');
     appShell.classList.add('hidden');
+    syncAuthContainerClasses(authRoot);
     authRoot.innerHTML = renderAuthScreen();
+    decorateFloatingAuthCard(authRoot);
     if (window.lucide) window.lucide.createIcons();
     if (state.authStep === 'otp') {
       requestAnimationFrame(() => document.querySelector('.otp-box')?.focus());
@@ -439,6 +488,7 @@ function renderWorkspace() {
   }
 
   authRoot.classList.add('hidden');
+  syncAuthContainerClasses(authRoot);
   appShell.classList.remove('hidden');
 
   const sidePanel = document.getElementById('side-panel');
@@ -480,6 +530,18 @@ function enterRole(newRole) {
   if (newRole === 'admin') state.tab = 'admin-home';
   reconcileSelections();
   notify();
+}
+
+function setAuthLoginNotice(message = '', type = 'error') {
+  const el = document.getElementById('auth-login-notice');
+  if (!el) return;
+  if (!message) {
+    el.textContent = '';
+    el.className = 'auth-login-notice auth-login-notice--floating hidden';
+    return;
+  }
+  el.textContent = message;
+  el.className = `auth-login-notice auth-login-notice--floating is-${type}`;
 }
 
 function popupWarn(title, message, focusElement = null) {
@@ -553,6 +615,36 @@ document.addEventListener('click', async (e) => {
         notify();
       };
       window.navigateWithTransition ? window.navigateWithTransition(applyRole) : applyRole();
+      break;
+    }
+    case 'auth-set-register-role': {
+      const nextRole = target.dataset.role === 'driver' ? 'driver' : 'passenger';
+      const applyRegRole = () => {
+        state.authRole = nextRole;
+        state.authStep = 'register';
+        notify();
+      };
+      window.navigateWithTransition ? window.navigateWithTransition(applyRegRole) : applyRegRole();
+      break;
+    }
+    case 'auth-google-login': {
+      const applyGoogleStep = () => {
+        state.authStep = 'google-signin';
+        notify();
+      };
+      window.navigateWithTransition ? window.navigateWithTransition(applyGoogleStep) : applyGoogleStep();
+      break;
+    }
+    case 'auth-google-pick': {
+      const name = target.dataset.name || 'Pengguna TransTrack';
+      const initials = target.dataset.initials || 'TT';
+      const email = target.dataset.email || '';
+      Object.assign(state.passengerProfile, { name, initials, email });
+      const finishGoogle = () => {
+        enterRole('passenger');
+        popupSuccess('Berhasil Masuk', `Masuk sebagai ${name} via Google (simulasi).`);
+      };
+      window.navigateWithTransition ? window.navigateWithTransition(finishGoogle) : finishGoogle();
       break;
     }
     case 'resend-otp':
@@ -999,6 +1091,11 @@ document.addEventListener('input', (e) => {
   }
 
   const el = e.target;
+  if (el.id === 'auth-identifier' || el.id === 'auth-password') {
+    setAuthLoginNotice('');
+    return;
+  }
+
   if (el.dataset.input === 'route-search') {
     state.routeSearchQuery = el.value;
     const pos = el.selectionStart;
@@ -1117,8 +1214,13 @@ document.addEventListener('submit', async (e) => {
     const rawId = (identifierEl?.value || '').trim();
     const rawPass = (passwordEl?.value || '').trim();
 
+    setAuthLoginNotice('');
+
     if (!rawId) {
-      popupWarn('Data Belum Diisi', 'Silakan masukkan email, no. HP, atau ID terlebih dahulu.', identifierEl);
+      setAuthLoginNotice(
+        targetRole === 'driver' ? 'ID supir belum dimasukkan.' : 'Email atau ID belum dimasukkan.'
+      );
+      identifierEl?.focus();
       return;
     }
 
@@ -1127,13 +1229,21 @@ document.addEventListener('submit', async (e) => {
         ? window.validateEmailOrPhone(rawId)
         : { valid: true };
       if (!check.valid) {
-        popupWarn(check.title || 'Format Tidak Valid', check.message, identifierEl);
+        setAuthLoginNotice(check.message || check.title || 'Format email atau no. HP tidak valid.');
+        identifierEl?.focus();
         return;
       }
     }
 
+    if (!rawPass) {
+      setAuthLoginNotice('Kata sandi belum dimasukkan.');
+      passwordEl?.focus();
+      return;
+    }
+
     if (rawPass.length < 6) {
-      popupWarn('Kata Sandi Terlalu Pendek', 'Kata sandi minimal 6 karakter.', passwordEl);
+      setAuthLoginNotice('Kata sandi minimal 6 karakter.');
+      passwordEl?.focus();
       return;
     }
 
@@ -1171,14 +1281,13 @@ document.addEventListener('submit', async (e) => {
           state.backendReachable = false;
           state.apiMode = 'demo';
           updateApiStatusBadge();
-          popupWarn(
-            'Backend Tidak Terjangkau',
-            'Koneksi ke server terputus. Kamu bisa menekan "Masuk Cepat (Demo Pengguna)" untuk tetap mencoba tampilan.'
+          setAuthLoginNotice(
+            'Backend tidak terjangkau. Koneksi ke server terputus; coba lagi atau aktifkan server port 8080.',
+            'warning'
           );
         } else {
-          popupWarn(
-            'Login Gagal',
-            `${err.message}. Jika memakai akun lama dari Excel (hash non-BCrypt), daftar akun baru dulu lewat menu Daftar.`
+          setAuthLoginNotice(
+            err?.message || 'Login gagal. Periksa kembali email/ID dan kata sandi.'
           );
         }
       }
@@ -1194,35 +1303,35 @@ document.addEventListener('submit', async (e) => {
   }
 
   if (id === 'auth-register-form') {
+    const regRole = (form.querySelector('#reg-role')?.value || state.authRole || 'passenger') === 'driver'
+      ? 'driver'
+      : 'passenger';
+    const driverIdInput = (form.querySelector('#reg-driver-id')?.value || '').trim();
     const nameEl = form.querySelector('#reg-name');
     const emailEl = form.querySelector('#reg-email');
     const phoneEl = form.querySelector('#reg-phone');
     const pass1El = form.querySelector('#reg-pass');
     const pass2El = form.querySelector('#reg-pass2');
 
-    const nama = (nameEl?.value || '').trim();
     const email = (emailEl?.value || '').trim();
     const noHp = (phoneEl?.value || '').trim();
+    const nama = (nameEl?.value || '').trim() || (email.includes('@') ? email.split('@')[0] : email) || 'Pengguna TransTrack';
     const p1 = pass1El?.value || '';
     const p2 = pass2El?.value || '';
 
-    if (!nama) {
-      popupWarn('Nama Kosong', 'Masukkan nama lengkap terlebih dahulu.', nameEl);
-      return;
-    }
     const check = typeof window.validateEmailOrPhone === 'function'
       ? window.validateEmailOrPhone(email)
       : { valid: Boolean(email) };
     if (!check.valid) {
-      popupWarn(check.title || 'Email Tidak Valid', check.message || 'Masukkan email aktif yang valid.', emailEl);
+      popupWarn(check.title || 'Email / No. Telp Tidak Valid', check.message || 'Masukkan email atau no. HP aktif.', emailEl);
       return;
     }
-    if (!noHp) {
-      popupWarn('No. HP Kosong', 'Masukkan nomor HP aktif.', phoneEl);
-      return;
-    }
-    if (p1.length < 6) {
-      popupWarn('Kata Sandi Pendek', 'Kata sandi minimal 6 karakter.', pass1El);
+    if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) {
+      popupWarn(
+        'Kata Sandi Belum Memenuhi Syarat',
+        'Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.',
+        pass1El
+      );
       return;
     }
     if (p1 !== p2) {
@@ -1232,18 +1341,36 @@ document.addEventListener('submit', async (e) => {
 
     const initials = nama.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'TT';
 
+    const saveLocalProfile = () => {
+      if (regRole === 'driver') {
+        Object.assign(state.driverState, {
+          name: nama,
+          initials,
+          email,
+          phone: noHp || state.driverState.phone,
+          driverId: driverIdInput || state.driverState.driverId,
+        });
+      } else {
+        Object.assign(state.passengerProfile, {
+          name: nama,
+          initials,
+          email,
+          phone: noHp || state.passengerProfile.phone,
+        });
+      }
+      state.authRole = regRole;
+    };
+
     if (state.backendReachable) {
       try {
         const res = await registerApi({ nama, email, noHp, password: p1 });
-        Object.assign(state.passengerProfile, { name: nama, initials, email, phone: noHp });
+        saveLocalProfile();
         if (res.token) {
-          state.authRole = 'passenger';
-          enterRole('passenger');
+          enterRole(regRole);
           await syncBackendData(false);
           startWebSocketSync();
           popupSuccess('Akun Terdaftar', 'Akun baru berhasil disimpan ke database dan langsung masuk.');
         } else {
-          state.authRole = 'passenger';
           state.authStep = 'login';
           notify();
           popupSuccess('Akun Terdaftar', 'Akun berhasil dibuat di database. Silakan masuk dengan email & sandi baru.');
@@ -1254,9 +1381,8 @@ document.addEventListener('submit', async (e) => {
       return;
     }
 
-    Object.assign(state.passengerProfile, { name: nama, initials, email, phone: noHp });
-    state.authRole = 'passenger';
-    enterRole('passenger');
+    saveLocalProfile();
+    enterRole(regRole);
     popupSuccess('Akun Dibuat (Demo)', 'Tersimpan sementara di browser (backend belum aktif).');
     return;
   }
@@ -1291,11 +1417,18 @@ document.addEventListener('submit', async (e) => {
   if (id === 'auth-updatepw-form') {
     const pw1El = form.querySelector('#new-pw');
     const pw2El = form.querySelector('#new-pw2');
-    if ((pw1El?.value || '').length < 6) {
-      popupWarn('Kata Sandi Pendek', 'Kata sandi baru minimal 6 karakter.', pw1El);
+    const pw = pw1El?.value || '';
+    const hasLetterAndNumber = /[A-Za-z]/.test(pw) && /\d/.test(pw);
+
+    if (pw.length < 8 || !hasLetterAndNumber) {
+      popupWarn(
+        'Kata Sandi Belum Memenuhi Syarat',
+        'Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.',
+        pw1El
+      );
       return;
     }
-    if (pw1El.value !== pw2El?.value) {
+    if (pw !== pw2El?.value) {
       popupWarn('Sandi Tidak Sama', 'Konfirmasi kata sandi baru tidak cocok.', pw2El);
       return;
     }
@@ -1596,8 +1729,12 @@ document.addEventListener('submit', async (e) => {
       popupWarn('Data Belum Lengkap', 'Masukkan kata sandi saat ini.', document.getElementById('current-pw'));
       return;
     }
-    if (newPw.length < 6) {
-      popupWarn('Sandi Terlalu Pendek', 'Kata sandi baru minimal 6 karakter.', document.getElementById('new-password'));
+    if (newPw.length < 8 || !/[A-Za-z]/.test(newPw) || !/\d/.test(newPw)) {
+      popupWarn(
+        'Sandi Belum Memenuhi Syarat',
+        'Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.',
+        document.getElementById('new-password')
+      );
       return;
     }
     if (newPw !== confirmPw) {
