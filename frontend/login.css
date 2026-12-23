@@ -1682,3 +1682,81 @@
     font-size: 30px !important;
   }
 }
+
+/* ==========================================================================
+   FIX ISI KARTU REGISTER (LABEL RATA KIRI + IKON & INPUT SEJAJAR)
+   ========================================================================== */
+#auth-root.auth-step-register .auth-card,
+#auth-root.auth-step-register .login-card,
+#auth-root.auth-step-register .register-wrapper {
+  text-align: left !important;
+}
+
+#auth-root.auth-step-register .form-group,
+#auth-root.auth-step-register .field-group,
+#auth-root.auth-step-register .input-group {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  text-align: left !important;
+}
+
+/* Baris input: ikon kiri, input tengah, tombol mata kanan */
+#auth-root.auth-step-register .input-box,
+#auth-root.auth-step-register .input-wrapper,
+#auth-root.auth-step-register .password-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  background: #f4f6f8 !important;
+  border: 1px solid #d5dde3 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .input-box > svg,
+#auth-root.auth-step-register .input-wrapper > svg,
+#auth-root.auth-step-register .password-wrap > svg,
+#auth-root.auth-step-register .input-icon {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+#auth-root.auth-step-register .input-box > input,
+#auth-root.auth-step-register .input-wrapper > input,
+#auth-root.auth-step-register .password-wrap > input,
+#auth-root.auth-step-register .form-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  border: none !important;
+  background: transparent !important;
+  text-align: left !important;
+  box-shadow: none !important;
+}
+
+#auth-root.auth-step-register .input-box > button,
+#auth-root.auth-step-register .input-wrapper > button,
+#auth-root.auth-step-register .password-wrap > button,
+#auth-root.auth-step-register .toggle-password-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
