@@ -1760,3 +1760,74 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   FINAL FIX: LOCK REGISTER FORM ROWS (LABEL ATAS, ICON + INPUT + EYE SEJAJAR)
+   ========================================================================== */
+#auth-root.auth-step-register form,
+#auth-root.auth-step-register .register-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+/* Pastikan setiap grup/baris input tidak memaksa anak-anaknya jadi blok penuh */
+#auth-root.auth-step-register form > div,
+#auth-root.auth-step-register .form-group {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+/* Baris kotak input (div yang berisi svg/input/button di dalam form-group) */
+#auth-root.auth-step-register form > div > div:has(input),
+#auth-root.auth-step-register .form-group > div:has(input),
+#auth-root.auth-step-register .input-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  background: #f4f6f8 !important;
+  border: 1px solid #d5dde3 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register form input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  border: none !important;
+  background: transparent !important;
+  text-align: left !important;
+  box-shadow: none !important;
+}
+
+#auth-root.auth-step-register form svg {
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+
+#auth-root.auth-step-register form button[type="button"] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
