@@ -1278,3 +1278,164 @@
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* ==========================================================================
+   OVERRIDE REGISTER LAYOUT & FORM (#auth-root.auth-step-register)
+   ========================================================================== */
+#auth-root.auth-step-register .auth-login-layout {
+  display: grid !important;
+  grid-template-columns: minmax(300px, 1fr) minmax(380px, 500px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 48px !important;
+  width: 100% !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  padding: 32px 24px !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .legacy-auth-shell,
+#auth-root.auth-step-register .auth-stage,
+#auth-root.auth-step-register .auth-login-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .register-wrapper,
+#auth-root.auth-step-register .auth-card {
+  width: 100% !important;
+  max-width: 480px !important;
+  padding: 32px 28px !important;
+  border-radius: 18px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 12px 32px rgba(3, 53, 84, 0.08) !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .register-header,
+#auth-root.auth-step-register .form-group,
+#auth-root.auth-step-register .form-label,
+#auth-root.auth-step-register .password-hint,
+#auth-root.auth-step-register .agreement-label {
+  text-align: left !important;
+}
+
+#auth-root.auth-step-register .register-form,
+#auth-root.auth-step-register form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+#auth-root.auth-step-register .form-label {
+  display: block !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #033554 !important;
+  margin-bottom: 6px !important;
+}
+
+#auth-root.auth-step-register .input-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #d5dde3 !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .input-box:focus-within {
+  background-color: #ffffff !important;
+  border-color: #095296 !important;
+  box-shadow: 0 0 0 3px rgba(9, 82, 150, 0.12) !important;
+}
+
+#auth-root.auth-step-register .input-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  margin-right: 0 !important;
+  color: #6b7883 !important;
+}
+
+#auth-root.auth-step-register .form-input,
+#auth-root.auth-step-register input[type="text"],
+#auth-root.auth-step-register input[type="email"],
+#auth-root.auth-step-register input[type="password"],
+#auth-root.auth-step-register input[type="tel"] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 12px 0 !important;
+  font-size: 13.5px !important;
+  color: #033554 !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .toggle-password-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 4px !important;
+  color: #7c8b96 !important;
+  cursor: pointer !important;
+}
+
+#auth-root.auth-step-register .agreement-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin: 6px 0 12px !important;
+}
+
+#auth-root.auth-step-register .agreement-checkbox {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+  accent-color: #095296 !important;
+}
+
+#auth-root.auth-step-register .btn,
+#auth-root.auth-step-register .btn-royal-blue,
+#auth-root.auth-step-register button[type="submit"] {
+  width: 100% !important;
+  padding: 14px !important;
+  border-radius: 10px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  background-color: #095296 !important;
+  color: #ffffff !important;
+  border: none !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+#auth-root.auth-step-register .login-prompt {
+  text-align: center !important;
+  margin-top: 14px !important;
+  font-size: 12.5px !important;
+  color: #4f6677 !important;
+}
+
+@media (max-width: 900px) {
+  #auth-root.auth-step-register .auth-login-layout {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+    padding: 20px 16px !important;
+  }
+}
