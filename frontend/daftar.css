@@ -1,4 +1,3 @@
-
 .auth-root .page-layout {
   width: 100%;
   min-height: 100vh;
@@ -6,12 +5,12 @@
   flex-direction: column;
 }
 
-.desktop-brand-panel {
+.auth-root .desktop-brand-panel {
   display: none;
 }
 
 /* ================= TAMPILAN MOBILE (< 768px) ================= */
-.register-area {
+.auth-root .register-area {
   flex: 1;
   width: 100%;
   min-height: 100vh;
@@ -24,44 +23,55 @@
   );
   display: flex;
   justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
-.register-wrapper {
+.auth-root .register-wrapper {
   width: 100%;
   max-width: 440px;
-  min-height: 100vh;
-  padding: 48px 24px 36px;
+  min-height: auto;
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(3, 53, 84, 0.08);
+  box-sizing: border-box;
 }
 
-.register-header {
-  margin-bottom: 24px;
+.auth-root .register-header {
+  margin-bottom: 22px;
+  text-align: left;
 }
 
-.register-title {
+.auth-root .register-title {
   font-size: 24px;
   font-weight: 800;
   color: #033554;
   line-height: 1.3;
-  margin-bottom: 6px;
+  margin: 0 0 6px;
 }
 
-.register-subtitle {
+.auth-root .register-subtitle {
   font-size: 13px;
   font-weight: 400;
   color: #526878;
   line-height: 1.5;
+  margin: 0;
 }
 
-.register-form {
+.auth-root .register-form {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .auth-root .form-group {
   margin-bottom: 14px;
+  text-align: left;
 }
 
 .auth-root .form-label {
@@ -70,26 +80,30 @@
   font-weight: 700;
   color: #033554;
   margin-bottom: 8px;
+  text-align: left;
 }
 
-.input-box {
+.auth-root .input-box {
   position: relative;
   display: flex;
+  flex-direction: row;
   align-items: center;
+  width: 100%;
   background-color: #f8f9fa;
   border: 1px solid #d5dde3;
   border-radius: 10px;
-  padding: 0 14px;
+  padding: 0 12px;
+  box-sizing: border-box;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.input-box:focus-within {
+.auth-root .input-box:focus-within {
   background-color: #ffffff;
   border-color: #095296;
   box-shadow: 0 0 0 3px rgba(9, 82, 150, 0.12);
 }
 
-.input-icon {
+.auth-root .input-icon {
   width: 18px;
   height: 18px;
   color: #6b7883;
@@ -98,7 +112,8 @@
 }
 
 .auth-root .form-input {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   border: none;
   background: transparent;
@@ -106,47 +121,53 @@
   font-size: 13.5px;
   color: #033554;
   outline: none;
+  box-sizing: border-box;
 }
 
-.form-input::placeholder {
+.auth-root .form-input::placeholder {
   color: #9ba7b1;
 }
 
-.toggle-password-btn {
+.auth-root .toggle-password-btn {
   background: none;
   border: none;
   cursor: pointer;
   padding: 4px;
-  display: flex;
+  margin-left: 6px;
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #7c8b96;
 }
 
-.toggle-password-btn:hover {
+.auth-root .toggle-password-btn:hover {
   color: #033554;
 }
 
-.toggle-password-btn svg {
+.auth-root .toggle-password-btn svg {
   width: 18px;
   height: 18px;
 }
 
-.password-hint {
+.auth-root .password-hint {
   font-size: 11.5px;
   color: #687b89;
   margin-top: 7px;
+  text-align: left;
 }
 
-.agreement-row {
+.auth-root .agreement-row {
   display: flex;
+  flex-direction: row;
   align-items: flex-start;
   gap: 10px;
   margin-top: 10px;
   margin-bottom: 22px;
+  text-align: left;
 }
 
-.agreement-checkbox {
+.auth-root .agreement-checkbox {
   width: 18px;
   height: 18px;
   margin-top: 1px;
@@ -157,11 +178,12 @@
   flex-shrink: 0;
 }
 
-.agreement-label {
+.auth-root .agreement-label {
   font-size: 12px;
   line-height: 1.45;
   color: #4f6677;
   cursor: pointer;
+  text-align: left;
 }
 
 .auth-root .btn {
@@ -170,74 +192,77 @@
   font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
+  box-sizing: border-box;
   transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
-.btn:active {
+.auth-root .btn:active {
   transform: scale(0.98);
 }
 
-.btn-royal-blue {
+.auth-root .btn-royal-blue {
   background-color: #095296;
   color: #ffffff;
   border: none;
   padding: 14px;
 }
 
-.btn-royal-blue:hover {
+.auth-root .btn-royal-blue:hover {
   background-color: #074178;
 }
 
-.login-prompt {
+.auth-root .login-prompt {
   text-align: center;
   font-size: 12.5px;
   color: #4f6677;
   margin-top: 18px;
 }
 
-.login-link {
+.auth-root .login-link {
   color: #095296;
   font-weight: 700;
   text-decoration: none;
 }
 
-.login-link:hover {
+.auth-root .login-link:hover {
   text-decoration: underline;
 }
 
 /* ================= TAMPILAN TABLET & PC (>= 768px) ================= */
 @media (min-width: 768px) {
-  .page-layout {
+  .auth-root .page-layout {
     flex-direction: row;
   }
 
   .auth-root .desktop-brand-panel {
     flex: 1;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 48px;
     background: linear-gradient(160deg, #b8e6ff 0%, #66c4ff 100%);
+    box-sizing: border-box;
   }
 
-  .brand-panel-content {
+  .auth-root .brand-panel-content {
     max-width: 420px;
     text-align: center;
   }
 
-  .panel-logo {
+  .auth-root .panel-logo {
     width: 170px;
     height: auto;
     margin-bottom: 14px;
   }
 
-  .panel-title {
+  .auth-root .panel-title {
     font-size: 36px;
     font-weight: 800;
     color: #033554;
   }
 
-  .panel-tagline {
+  .auth-root .panel-tagline {
     font-size: 12px;
     font-weight: 700;
     color: #033554;
@@ -246,7 +271,7 @@
     margin-bottom: 18px;
   }
 
-  .panel-desc {
+  .auth-root .panel-desc {
     font-size: 14.5px;
     line-height: 1.6;
     color: #083d5e;
@@ -254,19 +279,22 @@
 
   .auth-root .register-area {
     flex: 1.1;
+    min-height: 100vh;
     background: #ffffff;
     align-items: center;
+    justify-content: center;
     padding: 32px;
   }
 
-  .register-wrapper {
+  .auth-root .register-wrapper {
     min-height: auto;
     padding: 36px 32px;
     border-radius: 20px;
     background-color: #ffffff;
+    box-shadow: none;
   }
 
-  .register-title {
+  .auth-root .register-title {
     font-size: 28px;
   }
 }
